@@ -408,70 +408,61 @@ interface ToolResult {
 ## 目录结构
 
 ```
-coding-agent/
-├── README.md
-├── package.json
+Craft · 匠造/
+├── README.md                 项目说明
+├── LICENSE                   MIT 许可
+├── CHANGELOG.md              版本记录
+├── .gitignore
+├── package.json              根工程：类型检查 / 测试 / CLI 入口
+├── package-lock.json
 ├── tsconfig.json
 ├── vitest.config.ts
-├── docs/
-│   ├── README.md             # 文档索引
-│   ├── 产品设计.md
-│   └── 技术方案.md
-├── frontend/                 # 独立前端工程（Vite + React）
-│   ├── package.json          # dev / build / preview
-│   └── src/                  # 组件、样式、API 客户端
-├── backend/                  # 后端工程（与 frontend 对称）
+│
+├── backend/                  后端（Node.js，零框架）
 │   └── src/
-│   ├── index.ts
-│   ├── cli.ts
-│   ├── cli-interactive.ts    # --interactive 多轮会话
-│   ├── session-store.ts      # --session / --resume 会话落盘与读回
-│   ├── agent/
-│   │   ├── loop.ts           # runAgent（onEvent / onStep / trace）
-│   │   ├── policy.ts
-│   │   └── trace.ts          # buildTrace / parseTrace / assertTrace
-│   ├── llm/
-│   │   ├── provider.ts       # LLMProvider（next + 可选 stream）
-│   │   ├── registry.ts       # Provider 注册表（插件化）
-│   │   ├── streaming.ts      # StreamEvent 折返工具
-│   │   ├── demo-provider.ts
-│   │   ├── scripted-provider.ts
-│   │   └── openai-provider.ts
-│   ├── tools/
-│   │   ├── types.ts
-│   │   ├── registry.ts
-│   │   ├── list-dir.ts
-│   │   ├── glob.ts
-│   │   ├── grep.ts
-│   │   ├── read.ts
-│   │   ├── write.ts
-│   │   ├── edit.ts
-│   │   └── bash.ts
-│   ├── web/
-│   │   ├── server.ts         # HTTP 服务（/ /api/health /api/run /api/run/stream /api/sessions）
-│   │   ├── static.ts         # frontend/dist 静态托管（GET / 与 /assets/*）
-│   │   └── sessions.ts       # 会话历史的只读列举与显式删除
-│   └── workspace/
-│       ├── safe-path.ts
-│       ├── real-path.ts
-│       └── atomic-write.ts
-└── tests/
-    ├── tools.test.ts
-    ├── safety.test.ts
-    ├── loop.test.ts
-    ├── streaming.test.ts
-    ├── interactive.test.ts
-    ├── trace.test.ts
-    ├── web-ui.test.ts
-    ├── provider-registry.test.ts
-    ├── session-persist.test.ts
-    ├── openai-provider.test.ts
-    ├── cli.test.ts
-    ├── atomic-write.test.ts
-    ├── bash-unix.test.ts
-    └── helpers.ts
+│       ├── index.ts          公共导出
+│       ├── cli.ts            命令行入口
+│       ├── cli-interactive.ts    --interactive 多轮会话
+│       ├── session-store.ts  会话落盘与读回
+│       ├── agent/            五阶段循环、策略、trace
+│       ├── llm/              Provider（demo / scripted / openai）
+│       ├── tools/            七工具实现
+│       ├── web/              HTTP + SSE 服务、终端 PTY
+│       ├── workspace/        路径安全、文件快照
+│       ├── events/           事件日志（内存 / SQLite）
+│       ├── context/          上下文压缩
+│       ├── mcp/              MCP 客户端
+│       ├── lsp/              语义来源
+│       ├── extensions/       扩展点
+│       ├── host/             宿主集成
+│       └── sdk/              TypeScript SDK
+│
+├── frontend/                 前端（Vite + React + TypeScript）
+│   └── src/
+│       ├── main.tsx          入口
+│       ├── App.tsx           视图装配
+│       ├── components/       界面组件
+│       ├── api/              HTTP 客户端
+│       ├── hooks/            React Hooks
+│       ├── lib/              工具函数
+│       └── styles/           设计令牌与样式
+│
+├── desktop/                  桌面壳（Electron）
+│   ├── main.js               主进程
+│   ├── preload.js            预加载脚本
+│   ├── electron-builder.json 打包配置
+│   ├── build/                图标资源
+│   └── release/              打包产物（不进版本库）
+│
+├── dsh-adapter/              DSH（MCP）适配层
+├── scripts/                  辅助脚本
+├── tests/                    测试（Vitest）
+│
+└── docs/                     文档
+    ├── README.md             索引
+    ├── 产品设计.md
+    └── 技术方案.md
 ```
-
 ## 测试与验收
 
 ```bash
