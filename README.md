@@ -275,7 +275,7 @@ Web 界面里也能直接在下拉框切换 provider / 模型，不需要重启�
 | --- | --- |
 | `Craft-0.1.0-setup.exe` | 安装版，装到 `%LOCALAPPDATA%\Programs\Craft`，控制面板可卸载 |
 
-**安装前请把 exe 复制到纯英文路径**（如 `D:\Craft\`）再双击。
+**安装前请把 exe 复制到纯英文路径**（如 `D:\Craft`）再双击。
 NSIS 自解压模块对非 ASCII 路径处理有问题，直接从中文目录运行会**静默退出、没有任何提示**。
 
 未签名的 exe 在 Windows 上会触发 SmartScreen 提示，点「更多信息 → 仍要运行」即可。
