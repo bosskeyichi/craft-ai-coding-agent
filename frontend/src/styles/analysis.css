@@ -1,0 +1,355 @@
+/*
+ * 分析视图：运行结果（步骤卡 + 实时时间线）、Trace 回放、Trace 对比、宿主事件表、会话历史。
+ * 一律细边框 + 灰度分层，不用卡片装饰与阴影。
+ */
+
+/* 步骤卡片：左侧 2px 实线标记阶段顺序，失败步换成危险色。 */
+.step {
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--text);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-3) 0;
+  background: var(--surface);
+}
+
+/* 创新 2：失败热点呼吸提示。只让左侧 2px 危险色边框在 danger / danger-bg 之间慢速呼吸，
+   不发光、不渐变、不改底色，尊重 reduced-motion。热点能被余光捕捉，又不会喧宾夺主。 */
+.step.bad {
+  border-left-color: var(--danger);
+  animation: wb-hotspot 2.4s ease-in-out infinite;
+}
+
+@keyframes wb-hotspot {
+  0%, 100% { border-left-color: var(--danger); }
+  50% { border-left-color: var(--danger-bg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step.bad { animation: none; }
+}
+
+.step.bad h3 {
+  color: var(--danger);
+}
+
+.step h3 {
+  margin: 0 0 6px;
+}
+
+details summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-medium);
+}
+
+details summary:hover {
+  color: var(--text);
+}
+
+/* 实时时间线：文本增量连成一段，工具调用与步骤各占一条。 */
+.timeline-card {
+  border-bottom: 1px solid var(--border);
+  padding: 0 0 10px;
+}
+
+.timeline {
+  padding: 0 var(--space-4);
+}
+
+.tl-text {
+  border-left: 2px solid var(--border-strong);
+  padding: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text-body);
+  line-height: var(--line-h-body);
+}
+
+.tl-call {
+  border-left: 2px solid var(--text);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-3) 0;
+  background: var(--surface);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.tl-note {
+  color: var(--muted);
+  font-size: var(--font-sm);
+  margin: var(--space-2) 0;
+}
+
+.result-card {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.trace-summary,
+.verify {
+  padding: 0 0 6px;
+}
+
+.step-bar { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-3) 0; }
+.step-bar-cell { width: 22px; height: 18px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--muted); font: var(--font-xs)/1 var(--mono); display: inline-flex; align-items: center; justify-content: center; cursor: default; }
+.step-bar-cell.bad { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+.step-bar-cell.stage-survey { background: var(--accent-soft); }
+.step-bar-cell.stage-verify { background: var(--ok-bg); }
+.step-dur { margin-left: 4px; }
+
+/* 宿主事件表：朴素边框表格，失败行用危险色。 */
+.evt-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 12px;
+  background: var(--surface);
+  font-size: var(--font-sm);
+}
+
+.evt-table th,
+.evt-table td {
+  border-bottom: 1px solid var(--border);
+  padding: var(--space-2) var(--space-4);
+  text-align: left;
+  vertical-align: top;
+}
+
+.evt-table th {
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+  background: var(--surface-sunken);
+  font-size: var(--font-xs);
+  letter-spacing: var(--tracking-wide);
+}
+
+.evt-table tr:last-child td {
+  border-bottom: none;
+}
+
+.evt-table td.idx {
+  width: 44px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.evt-table td.kind {
+  width: 112px;
+  font-family: var(--mono);
+}
+
+.evt-table td.turn {
+  width: 56px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.evt-table tr.bad td {
+  color: var(--danger);
+}
+
+.host-events-table,
+.sessions-list,
+.sessions-detail,
+.replay-card,
+.compare-card {
+  padding: 0 var(--space-4);
+}
+
+/* 会话卡片：细边框 + 摘要行，不做阴影与装饰。 */
+.sess {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin: var(--space-3) 0;
+  background: var(--surface);
+  transition: border-color var(--dur-base) var(--ease-out);
+}
+
+.sess:hover {
+  border-color: var(--border-strong);
+}
+
+.sess h4 {
+  margin: 0 0 var(--space-1);
+  font-family: var(--mono);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.sess .meta {
+  color: var(--muted);
+  font-size: var(--font-sm);
+}
+
+.sess button {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-sm);
+}
+
+/* 会话搜索：与列表同一行节奏，输入框吃掉剩余宽度，窄屏换行。 */
+.sess-search-row {
+  margin: var(--space-3) 0 0;
+  gap: var(--space-3);
+  flex-wrap: nowrap;
+}
+
+.sess-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-sm);
+}
+
+.sess-search-row .muted {
+  flex: 0 0 auto;
+  font-size: var(--font-sm);
+}
+
+.sess-search-row button {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-sm);
+}
+
+.turn {
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--text);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-3) 0;
+  background: var(--surface);
+}
+
+.turn.bad {
+  border-left-color: var(--danger);
+}
+
+.turn h4 {
+  margin: 0 0 4px;
+}
+
+/* 对比：三列摘要行 + 两列步骤并排。
+ * S14 差异呈现：差异侧列加 2px 危险色左边线，行底色只染左右两列的差异值，不染标签列。 */
+.cmp-summary {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin: var(--space-3) 0;
+  background: var(--surface);
+}
+
+.cmp-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 1fr;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border-faint);
+  font-size: var(--font-md);
+}
+
+.cmp-row:last-child {
+  border-bottom: none;
+}
+
+/* 底色只染取值列（A / B），标签列保持中性；组件若已知差异侧，
+ * 在该侧加 .diff-side 即只染这一侧。 */
+.cmp-row.diff > div:not(.k) {
+  background: var(--danger-bg);
+}
+
+.cmp-row.diff > div.diff-side {
+  background: var(--danger-bg);
+}
+
+.cmp-row.diff > div.same-side {
+  background: transparent;
+}
+
+.cmp-row .k {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--font-xs);
+}
+
+.cmp-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.cmp-col {
+  padding: 0;
+}
+
+.cmp-col.diff {
+  border-left: 2px solid var(--danger);
+  border-radius: var(--radius);
+  padding-left: var(--space-3);
+}
+
+.cmp-missing {
+  color: var(--muted);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-sm);
+}
+
+@media (max-width: 760px) {
+  .cmp-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 撤销本次改动：与步骤卡同一套细边框语言，不加阴影、不用渐变。 */
+.undo-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-3) 0;
+  background: var(--surface);
+}
+
+.undo-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.undo-head h3 {
+  margin: 0;
+  font-size: var(--font-sm);
+  font-weight: 600;
+}
+
+.undo-list {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  font-size: var(--font-sm);
+  color: var(--muted);
+}
+
+.undo-list li {
+  padding: 2px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.undo-panel .row {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.undo-panel p.ok {
+  color: var(--ok);
+  font-size: var(--font-sm);
+  margin: var(--space-2) 0 0;
+}
+
+.undo-panel p.err {
+  color: var(--danger);
+  font-size: var(--font-sm);
+  margin: var(--space-2) 0 0;
+}

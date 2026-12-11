@@ -1,0 +1,55 @@
+/*
+ * Tailwind 基础层 + 语义色桥接。
+ * 唯一事实来源仍是 tokens.css：这里一个色值都不写，--ui-* 全部一对一指向既有令牌，
+ * 因此深色与浅色两档切换时，Tailwind 的 bg-background、text-muted-foreground 等语义类自动跟随。
+ *
+ * 两条分寸：
+ * 1. Tailwind 的 preflight 已关闭（见 tailwind.config.js）——它会把 button/input/svg/ul 的既有观感
+ *    一起重置，与“不破坏现有界面”冲突。这里只补 shadcn 组件真正依赖的边框默认值。
+ * 2. 本文件的规则都写在 @layer base 里，现有未分层的 wb- 与 ide- 前缀样式天然优先，
+ *    引入 Tailwind 不会改写已有界面。
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* shadcn 语义名映射到本项目令牌。命名冲突处按 shadcn 语义取舍：
+       accent 在 shadcn 里指 hover 与选中底色（不是品牌色），品牌色归 primary。
+       overlay 是浮层遮罩：由底色派生，不引入新的色值。 */
+    --ui-background: var(--bg);
+    --ui-foreground: var(--text);
+    --ui-card: var(--surface);
+    --ui-card-foreground: var(--text);
+    --ui-popover: var(--surface);
+    --ui-popover-foreground: var(--text);
+    --ui-primary: var(--accent);
+    --ui-primary-foreground: var(--on-accent);
+    --ui-secondary: var(--surface-hover);
+    --ui-secondary-foreground: var(--text);
+    --ui-muted: var(--surface-sunken);
+    --ui-muted-foreground: var(--muted);
+    --ui-accent: var(--surface-active);
+    --ui-accent-foreground: var(--text);
+    --ui-destructive: var(--danger);
+    --ui-destructive-foreground: var(--on-accent);
+    --ui-border: var(--border);
+    --ui-input: var(--border-strong);
+    --ui-ring: var(--accent);
+    --ui-overlay: color-mix(in srgb, var(--bg) 62%, transparent);
+    --ui-radius-sm: var(--radius-sm);
+    --ui-radius-md: var(--radius);
+    --ui-radius-lg: var(--radius-lg);
+  }
+
+  /* preflight 的最小替代：shadcn 的 border 类只给宽度，需要边框样式与默认色的兜底。
+     现有样式都显式声明了 border: 1px solid <token>，未分层、优先级更高，行为不变。 */
+  *,
+  ::before,
+  ::after {
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--ui-border);
+  }
+}

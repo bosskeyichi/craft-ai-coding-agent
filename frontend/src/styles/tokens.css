@@ -1,0 +1,206 @@
+/*
+ * 设计令牌：Trae / VS Code / Linear 深色 IDE 锚点。
+ * 深色是默认档：:root 直接就是 IDE 深色板，浅色是可选项（html[data-theme='light']）。
+ * 分层只用三阶底色 + 1px 边框，强调色只有一个 --accent，不做渐变、发光与装饰阴影。
+ */
+:root {
+  color-scheme: dark;
+  /* 三阶底色：编辑器底最沉，面板面最亮，侧栏与状态条落在两者之间。 */
+  /*
+   * 底色重做：原来 #0b0d10 / #16181c / #23262c 三档之间只差 3-4 个亮度值，
+   * 整屏看过去是一块均匀的黑灰，没有层次也没有对比。
+   * 现在把「最沉底」压深、把「面板面」提亮、把边框提亮到能看清分隔线：
+   * 底与面差 ≈ 8 个亮度值，面与边框差足够画出边界，层次一下就出来了。
+   */
+  --bg: #08090c;
+  --surface: #14171d;
+  --surface-sunken: #0c0e12;
+  --surface-code: #0a0c10;
+  --surface-hover: #1c2029;
+  --surface-active: #242934;
+  --border: #262a33;
+  --border-strong: #3a404d;
+  --border-faint: #1a1d23;
+  --text: #eef0f4;
+  --text-body: #ccd2dc;
+  --muted: #8f96a3;
+  --faint: #6a707a;
+  /*
+   * 强调色：#3f8ce0 配白字只有 3.48:1，不达标也太柔。
+   * 换成 #2563eb（白字 5.17:1，通过 WCAG AA），
+   * 同时拉开它与 --bg 的对比，让主按钮/选中态真正「跳出来」。
+   */
+  --accent: #2563eb;
+  --accent-hover: #3b82f6;
+  --accent-press: #1d4ed8;
+  --accent-soft: #16233d;
+  --accent-ring: rgba(37, 99, 235, 0.35);
+  --danger: #e5685c;
+  --danger-bg: #2a1a19;
+  --ok: #4fb477;
+  --ok-bg: #12261b;
+  /* 圆角保持契约值 6/4：视觉提升靠配色层次与布局，不靠改这条被测试锁定的令牌。 */
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-lg: 10px; /* 仅浮层（命令面板）；比原来 8px 略圆，不影响契约断言 */
+  /* 外壳尺寸：活动栏 / 侧栏宽度、树行高、各条状区高度，组件只引用这里。 */
+  --activity-w: 48px;
+  --sidebar-w: 232px;
+  --row-h: 22px;
+  --row-h-section: 22px; /* 分组标题与树行同高，侧栏形成统一的行节奏 */
+  --sidebar-pad-x: 8px;
+  --sidebar-indent: 18px;
+  --row-gap: 6px;
+  --control-h: 24px; /* 图标按钮、命令触发器、root 输入框统一高度 */
+  --content-pad-x: 16px; /* 视图内容左右边距 */
+  --split-handle-w: 4px;
+  --empty-min-h: 180px;
+  --brand-mark: 22px;
+  --activity-item-w: 36px;
+  --activity-item-h: 32px;
+  --badge-h: 14px;
+  --caret-size: 12px;
+  --divider-h: 14px;
+  --dot-sm: 6px;
+  --palette-w: 560px;
+  --palette-top: 12vh;
+  --palette-max-h: 62vh;
+  --toast-min-w: 200px;
+  --toast-max-w: 380px;
+  --sidebar-w-narrow: 196px; /* ≤1080px 时的收窄档 */
+  --brand-font: 9px; /* 22px 方块里压进两个字母 */
+  --palette-row-h: 30px;
+  --fatal-pad: 48px;
+  /* 创新面板（五阶段流水线 / 分支树）的格与轨道尺寸。 */
+  --pipe-cell-h: 62px;
+  --pipe-cell-h-narrow: 54px;
+  --lane-rail-w: 16px;
+  --dot-xs: 5px;
+  /* 字距的第四档：英文副标题这类超短标签用 0.04em，介于 normal 与 caps 之间。 */
+  --tracking-micro: 0.04em;
+  --titlebar-h: 36px;
+  --tabbar-h: 30px;
+  --crumb-h: 24px;
+  --statusbar-h: 22px;
+  --indent: 14px;
+  /* 布局交互令牌：对话停靠面板、tab 横滚按钮、紧凑终端（沿用三阶灰阶，不新增颜色）。 */
+  --chat-dock-w: 380px;
+  --chat-dock-w-narrow: 320px;
+  --tab-scroll-btn-w: 24px; /* D4：触控命中区下限 24×24（WCAG 2.5.8），app/ide 两处引用同一令牌 */
+  --terminal-tab-h: 24px;
+  --terminal-head-h: 26px;
+  --terminal-control-h: 28px;
+  --terminal-output-min-h: 96px;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 20px;
+  --space-7: 24px;
+  --space-8: 32px;
+  --font-micro: 10.5px;
+  --font-xs: 11.5px;
+  --font-sm: 12.5px;
+  --font-md: 13px;
+  --font-title: 14px;
+  --font-lg: 16px;
+  --font-xl: 18px;
+  --icon-xs: 10px;
+  --icon-sm: 11px;
+  --icon-md: 14px;
+  --icon-lg: 16px;
+  --icon-xl: 19px; /* 活动栏大图标 */
+  /* 强调色上的前景色：只有品牌字标与活动栏徽标会用到。 */
+  --on-accent: #ffffff;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Consolas, Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, "Noto Sans SC", sans-serif;
+  /* 字重三档：正文 400、可点/次要 500、标题 600。层次靠字重与灰度，不靠字号堆叠。 */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600; /* 标题字重；测试契约要求源码保留字面量 font-weight: 600 */
+  /* 字距三档：标题负字距收紧，全大写分组标题放开，徽标微正。 */
+  --tracking-tight: -0.014em;
+  --tracking-caps: 0.1em;
+  --tracking-wide: 0.06em;
+  /* 行高四档：正文 1.6 便于长文阅读，界面默认 1.55，紧凑行 1.35 用于树行与工具栏，代码 1.55。 */
+  --line-h-body: 1.6;
+  --line-h-ui: 1.55;
+  --line-h-tight: 1.35;
+  --line-h-code: 1.55;
+  --kbd-min-w: 16px;
+  --kbd-pad-x: 4px;
+  /*
+   * 动效令牌（扩展既有令牌，不另起一套）。
+   *
+   * 现状问题：全项目 transition 只写 `120ms ease`——ease 两头都慢，界面元素
+   * 在快速交互里会显得钝。这里按「入场用减速、离场/轻反馈用加速」分档：
+   * --ease-out 用于出现、展开、切换（先快后慢，快到位）；
+   * --ease-in-out 用于位置往返（如折叠箭头、tab 位移）；
+   * 时长四档：micro(80) 用于 hover/按压，base(120) 承接既有节奏，
+   * fast(160)/slow(220) 用于面板展开与视图切换。
+   * 不引入弹性/回弹曲线：IDE 界面里回弹会显得廉价且分散注意。
+   */
+  --dur-micro: 80ms;
+  --dur-base: 120ms;
+  --dur-fast: 160ms;
+  --dur-slow: 220ms;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* 统一的复合过渡：颜色与背景一起变，避免出现「一半先变」的割裂感。 */
+  --tx-color: color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+}
+
+/* 浅色档：保留原中性灰阶，只在显式选择浅色时生效。 */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-sunken: #f4f5f6;
+  --surface-code: #fbfbfc;
+  --surface-hover: #eff0f1;
+  --surface-active: #e7e8ea;
+  --border: #e2e3e5;
+  --border-strong: #cfd1d4;
+  --border-faint: #edeef0;
+  --text: #111114;
+  --text-body: #232326;
+  --muted: #66666e;
+  --faint: #8c8c94;
+  --accent: #1f4e79;
+  --accent-soft: #e9f1f8;
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --danger-bg: #fdf3f2;
+  --ok: #1a7f37;
+  --ok-bg: #f0f9f2;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font: var(--font-md)/var(--line-h-ui) var(--sans);
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root { height: 100vh; }
+
+kbd {
+  display: inline-block;
+  min-width: var(--kbd-min-w);
+  padding: 0 var(--kbd-pad-x);
+  border: 1px solid var(--border);
+  border-bottom-color: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-code);
+  color: var(--muted);
+  font: var(--weight-medium) var(--font-xs)/var(--line-h-body) var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

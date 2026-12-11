@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- 应用图标：深色圆角底 + 工作台同款 CA 字标，与界面活动栏标识一致。 -->
+  <rect width="512" height="512" rx="112" fill="#0b0d10"/>
+  <rect x="40" y="40" width="432" height="432" rx="88" fill="#16181c" stroke="#23262c" stroke-width="8"/>
+  <path d="M188 176c-38 0-68 34-68 80s30 80 68 80c26 0 48-14 60-36" fill="none" stroke="#e6e8ec" stroke-width="36" stroke-linecap="round"/>
+  <path d="M362 190l-64 66 64 66" fill="none" stroke="#3f8ce0" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

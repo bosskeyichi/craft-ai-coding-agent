@@ -1,0 +1,313 @@
+/*
+ * 样式入口（barrel）：只做 @import 聚合与全局细节，不再承载视图级规则。
+ * 分文件按壳层职责拆分，改样式请进对应文件：
+ *   common.css   —— 排版阶梯、表单控件、按钮、链接、内联标记（跨视图复用）
+ *   shell.css    —— 活动栏、视图列表、工具栏、视图面板、分栏、命令面板、toast、空态与错误页
+ *   editor.css   —— 工作区目录树与编辑器（行号 gutter）
+ *   terminal.css —— 终端 dock、多标签、控制行与输出两栏
+ *   analysis.css —— 运行结果、时间线、回放、对比、宿主事件表、会话历史
+ *   chat.css     —— 对话气泡、工具调用卡片与输入区
+ * 本文件保留被静态测试直接读取的骨架契约（视图双栏、标签条、状态条、终端 dock）与全局细节。
+ */
+
+@import './common.css';
+@import './shell.css';
+@import './editor.css';
+@import './terminal.css';
+@import './analysis.css';
+@import './chat.css';
+
+/* ===== 全局细节：细滚动条、文本选中色与统一焦点环，保持 Vercel/Linear 式的克制观感 ===== */
+::selection { background: var(--accent-soft); color: var(--text); }
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: var(--border-strong); border: 3px solid transparent; border-radius: 6px; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--faint); background-clip: content-box; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/*
+ * 视图切换动效：切换视图时内容硬切会让人「丢失位置感」。
+ * 这里只做 4px 的上浮 + 淡入，时长 fast(160ms)，减速曲线——
+ * 位移再大会显得像页面跳转，IDE 里应当克制到「几乎察觉不到，但确实更顺」。
+ * 只动 opacity 与 transform，两者都不触发重排（CLS 保持 0）。
+ */
+@keyframes wb-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wb-view-enter {
+  animation: wb-view-enter var(--dur-fast) var(--ease-out) both;
+}
+
+/*
+ * 尊重系统「减少动态效果」：用户开启后一律取消位移与淡入，
+ * 这是无障碍要求，不是可选项。
+ */
+@media (prefers-reduced-motion: reduce) {
+  .wb-view-enter {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* 代码块与等宽内联：全局基元，跨视图共用（终端、日志、trace JSON 都走这里）。 */
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 6px 0;
+  padding: 8px 10px;
+  background: var(--surface-code);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-body);
+  max-height: 260px;
+  overflow: auto;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+textarea:focus-visible,
+input:focus-visible,
+button:focus-visible,
+select:focus-visible,
+details summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--text);
+}
+
+/* ===== 骨架契约：视图双栏 + 视图标签条 + 面包屑 + 状态条 + 终端 dock =====
+ * 这四段是工作台外壳的稳定骨架，静态测试与 App 装配都以它们为准，
+ * 因此固定在本入口文件，分文件只做组件级细化。 */
+
+/* 主工作区左右双栏：左栏文件与编辑器，右栏任务、结果与会话；两栏各自滚动。 */
+.workspace-scroll {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.ws-col {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 14px 20px;
+}
+
+.ws-col + .ws-col {
+  border-left: 1px solid var(--border);
+}
+
+.ws-col h2 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* 终端 dock 骨架：主区底部固定面板，四行高度 = 标签条 / 头部 / 控制行 / 输出区。 */
+.terminal-dock {
+  display: grid;
+  grid-template-rows: var(--terminal-tab-h) var(--terminal-head-h) var(--terminal-control-h) minmax(var(--terminal-output-min-h), 16vh);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  min-height: 0;
+}
+
+/* 视图标签条：可关闭标签 + 面包屑，抄 VS Code 的紧凑节奏。 */
+/* 设置浮层：复用浮层阴影契约，面板本体由 settings.css 定义。 */
+.wb-settings-overlay { position: fixed; inset: 0; z-index: 110; display: flex; align-items: flex-start; justify-content: center; padding-top: var(--space-8); }
+.wb-settings-overlay-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
+.wb-settings-overlay-body { position: relative; width: min(520px, calc(100vw - var(--space-8))); max-height: 80vh; overflow: auto; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); }
+/* 终端面板（VS Code Panel 语义）：高度只由 --terminal-h 一个变量给出（App.tsx 拖拽 / 双击 / 方向键写它），
+   上下限 180–560 与 App 侧 TERMINAL_MIN_H / TERMINAL_MAX_H 同值；行 1 是拖拽把手，行 2 由 terminal-dock 占满剩余高度。 */
+.wb-terminal-region { height: var(--terminal-h, 280px); min-height: 180px; max-height: 560px; flex: 0 0 auto; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+/* 四行：标签条 / 头部 / 输入行 / 输出区。输出区拿剩余空间（minmax(0, 1fr)），
+   不再用 16vh 或最小 96px 的固定行去和输入行抢高度——那正是输入框被压进 stdout 的根因。 */
+.wb-terminal-region > .terminal-dock { min-height: 0; grid-template-rows: var(--terminal-tab-h) var(--terminal-head-h) var(--terminal-control-h) minmax(0, 1fr); }
+/* 拖拽把手：视觉 6px，命中区上下各扩 4px（真人好点），鼠标离开把手后靠 pointer capture 继续拖。 */
+.wb-split-vertical { position: relative; height: 6px; cursor: ns-resize; background: var(--border); border-top: 1px solid var(--surface); touch-action: none; }
+.wb-split-vertical::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+.wb-split-vertical:hover, .wb-split-vertical:focus-visible { background: var(--accent); outline: none; }
+/* 键盘聚焦时给一圈焦点环（react-resizable-panels 的键盘可达口径）：
+   把手本身只有 6px，看不出焦点在哪，靠 outline 指明当前键盘目标是它。 */
+.wb-split-vertical:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.wb-split-vertical::after { content: ''; position: absolute; left: 50%; top: 50%; width: 42px; height: 2px; transform: translate(-50%, -50%); background: var(--border-strong); pointer-events: none; }
+.wb-split-vertical:hover::after, .wb-split-vertical:focus-visible::after { background: var(--surface); }
+.wb-tabbar {
+  display: flex; align-items: stretch; gap: 2px; padding: 0 4px;
+  border-bottom: 1px solid var(--border); background: var(--surface-sunken);
+  overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; min-width: 0; scrollbar-width: none;
+}
+.wb-tabbar::-webkit-scrollbar { height: 0; }
+.wb-tab {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; height: 33px; padding: 0 10px;
+  border: 0; border-radius: 0; background: transparent;
+  color: var(--muted); font-size: var(--font-sm); font-weight: var(--weight-medium); white-space: nowrap;
+  letter-spacing: var(--tracking-tight);
+  transition: color var(--dur-base) var(--ease-out), background var(--dur-base) var(--ease-out);
+}
+.wb-tab:hover:not(:disabled) { color: var(--text); background: var(--surface-hover); }
+.wb-tab.active { color: var(--text); font-weight: var(--weight-semibold); background: var(--surface); letter-spacing: var(--tracking-tight); }
+.wb-tab.active::after {
+  content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; background: var(--text);
+}
+.wb-tab-count { color: var(--muted); font: var(--weight-medium) var(--font-xs)/1 var(--mono); font-variant-numeric: tabular-nums; }
+.wb-tabbar-wrap { min-width: 0; }
+.wb-tab-slot { position: relative; display: inline-flex; align-items: stretch; flex: 0 0 auto; }
+.wb-tab-slot .wb-tab { padding-right: 26px; }
+/*
+ * 标签关闭按钮。
+ *
+ * 真实缺陷（用户反馈「叉要点几遍才行」）：原来按钮是 position:absolute 贴在标签
+ * 右边缘外 1px（right:-1px），且默认 visibility:hidden、只有 :hover 才显示。
+ * 鼠标从标签移向按钮的途中一旦越过边界，:hover 状态丢失 → 按钮隐藏 →
+ * 这次点击落在 .wb-tab 上变成「切换标签」，用户就感觉要点好几次。
+ *
+ * 改法（对齐 VS Code / Chrome 标签页的做法）：
+ * 1) 按钮留在标签内部（right:0），不做外扩，避免移动途中丢失 hover；
+ * 2) 常显但未激活时降到半透明，而不是 visibility:hidden —— 布局不变、可点区域一直存在；
+ * 3) hover 时加深，给出明确反馈。
+ * 这样点一次就能命中，也不再依赖「先悬停再点」的两段操作。
+ */
+.wb-tab-close {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  /* D4 触控命中区 24×24（WCAG 2.5.8），视觉图标仍是 16px 居中。 */
+  width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--muted);
+  opacity: 0.55;
+  /*
+   * z-index 必须高于 .wb-tab 本体。
+   *
+   * 修过的真实缺陷（「叉点了有时候不生效」）：.wb-tab 是 position:relative 且铺满
+   * 整个 slot，它会盖住绝对定位的关闭按钮；浏览器命中测试在两者重叠时可能把点击
+   * 判给 tab，于是用户点叉却切了视图。真机复现：点关闭按钮的 ref，实际落点是
+   * DIV.wb-tab-slot。加一层 z-index 让关闭按钮稳定处于命中栈上层。
+   */
+  z-index: 1;
+  transition: opacity var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+/* svg 不参与命中：避免图标 path 成为事件目标，让点击稳定落在按钮本身。 */
+.wb-tab-close svg { pointer-events: none; }
+.wb-tab-close:hover { background: var(--surface-active); color: var(--text); opacity: 1; }
+.wb-tab-slot:hover .wb-tab-close, .wb-tab-slot.active .wb-tab-close { opacity: 1; }
+/*
+ * 侧栏「新建对话」行：与 VS Code 资源管理器里的一级动作同一形态——
+ * 整行可点、图标 + 文字左对齐，不做成小图标按钮。
+ */
+.wb-sidebar-new-chat-row {
+  display: flex; align-items: center; gap: var(--space-2);
+  width: calc(100% - 2 * var(--space-2));
+  margin: var(--space-1) var(--space-2);
+  height: 26px; padding: 0 var(--space-2);
+  border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-body);
+  font-size: var(--font-sm); text-align: left; cursor: pointer;
+}
+.wb-sidebar-new-chat-row:hover { background: var(--surface-hover); color: var(--text); }
+.wb-sidebar-new-chat-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.wb-tab-all-closed { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 12px; color: var(--muted); font-size: var(--font-xs); font-weight: var(--weight-regular); }
+.wb-tab-restore {
+  display: inline-flex; align-items: center; gap: 4px; height: var(--control-h);
+  padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text-body); font-size: var(--font-xs); font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-tight); cursor: pointer;
+  transition: border-color var(--dur-base) var(--ease-out), background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+}
+.wb-tab-restore:hover { border-color: var(--border-strong); background: var(--surface-hover); color: var(--text); }
+.wb-tab-scroll-btn {
+  position: sticky; top: 0; flex: 0 0 var(--tab-scroll-btn-w); width: var(--tab-scroll-btn-w);
+  display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  border: 0; background: var(--surface-sunken); color: var(--muted); cursor: pointer; z-index: 2;
+}
+.wb-tab-scroll-btn.left { left: 0; border-right: 1px solid var(--border); }
+.wb-tab-scroll-btn.right { right: 0; border-left: 1px solid var(--border); }
+.wb-tab-scroll-btn:hover { background: var(--surface-hover); color: var(--text); }
+.wb-tab-scroll-btn:disabled { opacity: 0.35; cursor: default; }
+.wb-tabbar-scroll-region { display: flex; align-items: stretch; flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; }
+
+.wb-breadcrumb {
+  display: flex; align-items: center; gap: 6px; padding: 0 14px; height: 26px;
+  border-bottom: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font-size: var(--font-xs); font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-wide);
+}
+.wb-breadcrumb-root { color: var(--muted); font-weight: var(--weight-medium); }
+.wb-breadcrumb-sep { color: var(--border-strong); }
+.wb-breadcrumb-leaf { color: var(--text-body); font-weight: var(--weight-medium); letter-spacing: var(--tracking-tight); }
+
+/* 状态条：左状态点 + 分区段 + 右侧命令入口。 */
+.wb-statusbar {
+  display: flex; align-items: center; gap: 14px; padding: 0 12px;
+  border-top: 1px solid var(--border); background: var(--surface-sunken); color: var(--muted); font-size: var(--font-xs);
+}
+.wb-status-left { display: inline-flex; align-items: center; gap: 6px; color: var(--text-body); }
+.wb-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.wb-status-dot.busy { background: var(--accent); }
+.wb-status-seg { display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; height: 20px; border-radius: var(--radius-sm); }
+.wb-status-seg:hover { background: var(--surface-hover); }
+.wb-status-seg[data-kind='state'] { color: var(--text-body); font-weight: var(--weight-medium); letter-spacing: var(--tracking-tight); }
+.wb-status-spacer { flex: 1 1 auto; }
+.wb-status-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  /* D4 触控命中区：22px 状态条内用 min-height 顶到 24px（WCAG 2.5.8），行高不变。 */
+  min-height: 24px; padding: 0 6px;
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); font: inherit;
+  font-weight: var(--weight-regular); letter-spacing: var(--tracking-wide);
+}
+.wb-status-btn:hover { background: var(--surface-hover); color: var(--text); }
+.wb-status-offline { color: var(--muted); }
+.wb-status-offline.ok { color: var(--ok); }
+.wb-status-offline.bad { color: var(--danger); }
+.wb-status-root { color: var(--muted); }
+.wb-status-hint { color: var(--muted); font-size: var(--font-xs); }
+
+/* 工具栏标题的负字距契约：与新字号阶梯一起维持 Vercel 式紧凑标题。 */
+.wb-toolbar-title { font-weight: var(--weight-semibold); letter-spacing: var(--tracking-tight); }
+
+@media (max-width: 760px) {
+  .workspace-scroll {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+
+  .ws-col {
+    overflow: visible;
+  }
+
+  .ws-col + .ws-col {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}

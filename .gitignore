@@ -1,0 +1,22 @@
+node_modules/
+dist/
+coverage/
+# 文件快照（撤销回滚）：运行期产物，不进版本库
+.checkpoints/
+# 会话记录（对话原文落盘）：运行期产物，不进版本库
+.sessions/
+*.log
+.env
+.env.*
+.DS_Store
+
+# 桌面壳构建产物：安装包与解包目录体积达数百 MB，不进版本库
+desktop/release/
+desktop/node_modules/
+
+# 误写到本地的构建产物。
+# 问题记录：在 MSYS bash 里给 esbuild 传 Unix 绝对路径时，Windows 程序会把它
+# 当成相对路径，于是在仓库里凭空长出 d/ 目录。这类目录是构建残留，不纳入版本库。
+d/
+tmp/
+bt.mjs

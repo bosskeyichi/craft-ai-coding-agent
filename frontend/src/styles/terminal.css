@@ -1,0 +1,463 @@
+/*
+ * 终端：主工作区底部固定面板，靠边框与背景层级分区，不做卡片。
+ * 多标签 tab 行高 28px，+ 号 28x28，exit code 着色徽标随 tab 走。
+ */
+
+/* .terminal-dock 的四行骨架在 app.css（入口契约）；本文件只细化标签条、控制行与输出两栏。 */
+
+.terminal-tabbar {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 6px 0 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-sunken);
+}
+
+.terminal-tab-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.terminal-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 180px;
+  padding: 0 22px 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 500 var(--font-xs)/1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.terminal-tab:hover:not(.active) {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.terminal-tab.active {
+  color: var(--text);
+  font-weight: 600;
+  background: var(--surface);
+}
+
+.terminal-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 2px;
+  background: var(--text);
+}
+
+.terminal-tab-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 每标签自己的 exit code：ok 走绿、bad 走红，idle 保持弱化灰。 */
+.terminal-tab-badge {
+  color: var(--muted);
+  font: 500 var(--font-xs)/1 var(--mono);
+}
+
+.terminal-tab-badge.good {
+  color: var(--ok);
+}
+
+.terminal-tab-badge.bad {
+  color: var(--danger);
+}
+
+.terminal-tab-close {
+  position: absolute;
+  right: 1px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  visibility: hidden;
+}
+
+.terminal-tab-slot:hover .terminal-tab-close,
+.terminal-tab-slot.active .terminal-tab-close {
+  visibility: visible;
+}
+
+.terminal-tab-close:hover {
+  background: var(--surface-active);
+  color: var(--text);
+}
+
+.terminal-tab-close:disabled {
+  visibility: hidden;
+}
+
+/* 加号按钮高度不得超过标签行（--terminal-tab-h 24px），否则会把 tab 行撑高、盖住下面的头部。 */
+.terminal-tab-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.terminal-tab-add:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.terminal-tab-add:disabled {
+  color: var(--faint);
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* 面板关闭按钮：头部最右侧，22×22 命中区（≥20px 真人可点），常态灰、悬停红、按下有底。 */
+.terminal-dock-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.terminal-dock-close:hover {
+  background: var(--surface-hover);
+  color: var(--danger);
+}
+
+.terminal-dock-close:active {
+  background: var(--surface-active);
+}
+
+.terminal-dock-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.terminal-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-sunken);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.terminal-head h2 {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.terminal-head .spacer {
+  flex: 1 1 auto;
+}
+
+.terminal-head .good {
+  color: var(--ok);
+}
+
+.terminal-head .bad {
+  color: var(--danger);
+}
+
+.terminal-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px 110px auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.terminal-controls input {
+  width: 100%;
+  height: 28px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.terminal-controls button {
+  height: 28px;
+  padding: 3px 12px;
+}
+
+/* 执行中锁定输入（aider-webui / Cline 的 busy 语义）：只读态降低对比、光标改等待，
+   避免一次运行还没回来就又敲下一条命令，造成 stdout 与命令对不上。 */
+.terminal-dock.busy .terminal-controls input {
+  color: var(--muted);
+  background: var(--surface-sunken);
+  cursor: progress;
+}
+
+/* 输出区：两栏各占一半宽度，行高由剩余空间决定（不再整体 overflow，避免把输入行顶出可视区）。 */
+.terminal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.terminal-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 6px 10px 8px;
+}
+
+.terminal-pane + .terminal-pane {
+  border-left: 1px solid var(--border);
+}
+
+.terminal-label {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--font-xs);
+}
+
+.terminal-pane pre {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-body);
+  background: var(--surface-code);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+@media (max-width: 760px) {
+  .terminal-controls {
+    grid-template-columns: minmax(0, 1fr) 100px auto;
+  }
+
+  #terminal-timeout {
+    display: none;
+  }
+
+  .terminal-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .terminal-pane + .terminal-pane {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+/*
+ * 交互式 PTY 终端（xterm.js）：与上面「命令执行器」是两套 UI，共用底部面板位置。
+ * 只用调色板变量与 1px 边框分层，不加渐变/发光/阴影，保持与全局设计规范一致。
+ */
+.pty-dock {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.pty-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--control-h);
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-sunken);
+  flex: 0 0 auto;
+}
+
+.pty-title {
+  font: 500 var(--font-xs)/1 var(--sans);
+  color: var(--fg);
+}
+
+.pty-badge {
+  font: var(--font-xs)/1 var(--mono);
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+
+.pty-badge.ok {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.pty-badge.bad {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.pty-spacer {
+  flex: 1 1 auto;
+}
+
+/* xterm 自己管理内部布局，容器只负责撑满并留一点内边距。 */
+.pty-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 8px;
+  overflow: hidden;
+}
+
+.pty-body .xterm {
+  height: 100%;
+}
+
+.pty-body .xterm-viewport {
+  background: transparent !important;
+}
+
+/*
+ * 终端面板容器：两个标签（PowerShell / 命令执行）共用底部区域。
+ * 标签行复用 VS Code 面板的视觉语言：28px 高、1px 下边框、选中项用前景色 + 2px 底线。
+ */
+.terminal-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--surface);
+}
+
+.terminal-panel-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: var(--control-h);
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-sunken);
+  flex: 0 0 auto;
+}
+
+.terminal-panel-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 500 var(--font-xs)/1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.terminal-panel-tab:hover {
+  color: var(--fg);
+}
+
+.terminal-panel-tab.active {
+  color: var(--fg);
+}
+
+/* 选中底线：2px 与活动栏一致，不靠背景块区分，避免与标签条抢视觉重量。 */
+.terminal-panel-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+}
+
+.terminal-panel-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.terminal-panel-spacer {
+  flex: 1 1 auto;
+}
+
+/* 两个面板都挂载、只切 display：PTY 卸载会断连并杀 shell，切回要重连且历史全丢。 */
+.terminal-panel-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.terminal-panel-pane {
+  position: absolute;
+  inset: 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 执行器标签里的 TerminalDock 自带 tab 行与骨架，撑满即可。 */
+.terminal-panel-pane .terminal-dock {
+  height: 100%;
+}
+
+

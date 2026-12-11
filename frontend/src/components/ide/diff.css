@@ -1,0 +1,96 @@
+/* ===== 写盘补丁预览（DiffPanel）：铁律3 的确认闸门 ===== */
+.ide-diff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  min-height: 0;
+}
+
+.ide-diff-head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+.ide-diff-title {
+  font-size: var(--font-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ide-diff-kind {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-micro);
+  color: var(--muted);
+}
+
+.ide-diff-kind.create { border-color: var(--accent); color: var(--accent); }
+
+.ide-diff-path {
+  font-family: var(--mono);
+  font-size: var(--font-micro);
+  color: var(--text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ide-diff-summary { margin: 0; font-size: var(--font-sm); color: var(--text); }
+
+.ide-diff-stat {
+  margin: 0;
+  font-size: var(--font-micro);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ide-diff-body {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-1) 0;
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid var(--border-faint);
+  border-radius: var(--radius-sm);
+  background: var(--surface-code);
+}
+
+.ide-diff-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  font: var(--font-sm)/var(--line-h-code) var(--mono);
+  white-space: pre;
+}
+
+.ide-diff-gutter {
+  flex: none;
+  width: 2ch;
+  color: var(--faint);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ide-diff-text { color: var(--text-body); }
+
+.ide-diff-row.add { background: var(--accent-soft); }
+.ide-diff-row.add .ide-diff-text { color: var(--accent); }
+
+.ide-diff-row.del .ide-diff-text { color: var(--danger); }
+
+.ide-diff-row.hunk .ide-diff-text { color: var(--muted); }
+.ide-diff-row.file .ide-diff-text { color: var(--muted); }
+.ide-diff-row.context .ide-diff-text { color: var(--muted); }
+
+.ide-diff-more { margin: 0; font-size: var(--font-micro); color: var(--muted); }
+
+.ide-diff-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .ide-diff-body { max-height: 180px; }
+}
