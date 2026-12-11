@@ -1,0 +1,394 @@
+/*
+ * 通用基元：排版阶梯、表单控件、按钮、链接与内联标记。
+ * 只放跨视图复用的元素级规则；带 wb- / ws- / ed- / cmp- / chat- 前缀的组件样式进各自分文件。
+ * 数值一律走 tokens.css 的语义令牌，本文件不新增字面量。
+ */
+
+h1 {
+  font-size: var(--font-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-h-tight);
+  margin: 0;
+}
+
+h2 {
+  font-size: var(--font-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text);
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-3);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+section + section h2 {
+  border-top: 1px solid var(--border);
+}
+
+h3 {
+  font-size: var(--font-title);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  margin: var(--space-4) 0 var(--space-2);
+  color: var(--text);
+  line-height: var(--line-h-tight);
+}
+
+h4 {
+  font-size: var(--font-title);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.section-bar {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  padding: var(--space-3) var(--space-4);
+  margin: 0;
+}
+
+.section-bar label {
+  margin-bottom: var(--space-2);
+}
+
+.section-bar .row {
+  margin: var(--space-3) 0 0;
+}
+
+label {
+  display: block;
+  font-size: var(--font-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text);
+  margin-bottom: var(--space-2);
+}
+
+textarea,
+input[type='text'] {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+textarea {
+  min-height: 68px;
+}
+
+textarea:hover,
+input[type='text']:hover {
+  border-color: var(--border-strong);
+}
+
+.host-select {
+  height: var(--control-h);
+  min-width: 176px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: var(--font-xs);
+}
+
+.host-select:hover {
+  border-color: var(--border-strong);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  margin: var(--space-4) 0;
+  flex-wrap: wrap;
+}
+
+button {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  /*
+   * 过渡分两段：颜色走 --dur-base 慢一点，位移只给 micro。
+   * 按压下沉如果跟颜色同速（120ms）会显得黏；按下必须立刻有反馈、松开要快，
+   * 所以 transform 用 --dur-micro 配 --ease-out（先快后慢，手感「弹到位」）。
+   */
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+  /* 只在真按下时才位移；用 translateY 而不是 scale，避免字号被拉伸。 */
+  will-change: transform;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+button:active:not(:disabled) {
+  background: var(--surface-active);
+  /* 1px 下沉：全局 IDE 界面里位移超过 1px 会显得晃，1px 刚好「被按下去」。 */
+  transform: translateY(1px);
+}
+
+/* 键盘焦点：可视化环只给键盘用户，鼠标点击不弹环（避免每次点击都闪一下）。 */
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* primary 是界面里唯一的高对比按钮：hover 提亮、active 下沉更深一点，强调它是主操作。 */
+button.primary:active:not(:disabled) {
+  background: var(--accent-press);
+  border-color: var(--accent-press);
+  transform: translateY(1px);
+}
+
+/* 键盘焦点用强调色环：比默认描边更明确「当前在这里」，且不靠阴影。 */
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  color: var(--faint);
+  cursor: not-allowed;
+  border-color: var(--border);
+}
+
+/*
+ * 主按钮改成品牌蓝实心：原来是「浅底深字」的白按钮，在深色界面里既不突出、
+ * 也看不出这是主操作。实心蓝 + 白字（对比 5.17:1）才是界面上唯一的声音。
+ */
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--weight-semibold);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+button.primary:disabled {
+  background: var(--surface);
+  color: var(--faint);
+  border-color: var(--border);
+}
+
+button.danger {
+  color: var(--danger);
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.err {
+  color: var(--danger);
+}
+
+.ok {
+  color: var(--ok);
+}
+
+/* 成本标签：已定价 / 估算用量 / 未配置单价。文字与颜色同时表达，不靠颜色单独承载语义。 */
+.cost-tag {
+  display: inline-block;
+  font-size: var(--font-xs);
+  line-height: var(--line-h-body);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--muted);
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.cost-tag.ok {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+/* 估算用量用强调色：它是提示不是错误，因此不用危险色。 */
+.cost-tag.warn {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.cost-tag.bad {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+
+.badge {
+  display: inline-block;
+  font-size: var(--font-xs);
+  line-height: var(--line-h-body);
+  padding: 0 var(--space-2);
+  margin-left: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.chip {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: var(--font-xs);
+  font-weight: var(--weight-medium);
+  transition: border-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), background var(--dur-base) var(--ease-out);
+}
+
+.chip.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.err-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.err-table th,
+.err-table td {
+  border-bottom: 1px solid var(--border-faint);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: top;
+}
+
+.err-table th {
+  color: var(--muted);
+  font-weight: var(--weight-medium);
+}
+
+/* ===== 骨架基础：加载态的条 / 侧 / 主 / 行，供 Skeleton 组件与三形态复用 ===== */
+.wb-skeleton { padding: var(--space-5) 0; }
+.wb-skeleton-bar { height: var(--control-h); border-radius: var(--radius-sm); background: var(--surface-sunken); }
+.wb-skeleton-body { display: grid; grid-template-columns: 32% 1fr; gap: var(--space-4); margin-top: var(--space-4); }
+.wb-skeleton-side { min-height: 220px; border-radius: var(--radius-sm); background: var(--surface-sunken); }
+.wb-skeleton-main { display: flex; flex-direction: column; gap: var(--space-3); }
+.wb-skeleton-row { height: var(--space-4); border-radius: var(--radius-sm); background: var(--surface-sunken); }
+
+/* ===== S16 骨架形态分化：三种视图各用对应形态，尺寸复用 .wb-skeleton-* =====
+ * 对话 = 气泡骨架 x3（用户靠右 / 助手靠左），会话 = 卡片骨架 x2，结果 = 步卡骨架。
+ * 骨架条统一取 .wb-skeleton-bar / -row 的高度与圆角，不另立尺寸。 */
+
+.wb-skeleton-bubble-track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6) var(--space-3);
+}
+
+.wb-skeleton-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  /*
+   * 与真实气泡同宽同内边距：形态对齐 .chat-msg。
+   *
+   * 必须给 width，不能只给 max-width：气泡在 align-self:flex-start/end 下是收缩到内容宽度，
+   * 而内容（.wb-skeleton-row）是百分比宽度——父容器没有确定宽度时百分比无处可依，
+   * 整块会塌成一条窄竖条。这正是「切模式后对话区只剩几个孤立色块」的原因。
+   * 用 calc 让气泡占满上限宽度，给百分比子元素一个确定的基准。
+   */
+  width: calc(100% - var(--space-6));
+  max-width: 640px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* 用户气泡靠右、浅强调底；助手气泡靠左、白底，与真实气泡同节奏。 */
+.wb-skeleton-bubble.user {
+  align-self: flex-end;
+  background: var(--accent-soft);
+}
+
+.wb-skeleton-bubble.assistant {
+  align-self: flex-start;
+  background: var(--surface);
+}
+
+/* 尺寸（条高 / 圆角）继承 .wb-skeleton-row，形态层只调色彩与对齐。 */
+.wb-skeleton-bubble .wb-skeleton-row {
+  background: var(--surface-hover);
+}
+
+/* 会话骨架：两张卡片，边框与内边距对齐 .sess，摘要行用骨架条占位。 */
+.wb-skeleton-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.wb-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* 结果骨架：步卡形态，左侧 2px 实线标记与 .step 一致，内部堆三条骨架行。 */
+.wb-skeleton-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.wb-skeleton-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+

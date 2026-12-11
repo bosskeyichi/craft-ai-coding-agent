@@ -1,0 +1,434 @@
+/*
+ * 批量编辑面板样式：VS Code / Linear 的多文件改动单元。
+ * 只引用 tokens.css 的语义变量，跟随明暗主题；不使用渐变、发光、装饰阴影与 pill 圆角。
+ * 独立命名空间 wb-batch-，避免与 .ed / .ws / .step 既有样式冲突。
+ */
+
+.wb-batch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.wb-batch-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.wb-batch-title {
+  font-size: var(--font-title);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-h-tight);
+  color: var(--text);
+}
+
+.wb-batch-sub,
+.wb-batch-count,
+.wb-batch-row-meta {
+  font-size: var(--font-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-batch-spacer { flex: 1 1 auto; }
+
+/* 顶部状态灯：六种状态各一个色档，回滚为黄、失败为红、提交成功为绿。 */
+.wb-batch-state {
+  padding: 1px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-xs);
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+  background: var(--surface-sunken);
+}
+
+.wb-batch-state-idle { color: var(--muted); }
+.wb-batch-state-precheck,
+.wb-batch-state-apply { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.wb-batch-state-done { color: var(--ok); border-color: var(--ok); background: var(--ok-bg); }
+.wb-batch-state-rollback { color: #d8a13a; border-color: #d8a13a; }
+.wb-batch-state-failed { color: var(--danger); border-color: var(--danger); background: var(--danger-bg); }
+
+/* 三段事务语义：预检 → 执行/回滚 → 提交。 */
+.wb-batch-phasebar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.wb-batch-phase {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-left-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.wb-batch-phase-en {
+  font-size: var(--font-micro);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.wb-batch-phase-title {
+  font-size: var(--font-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-body);
+}
+
+.wb-batch-phase-detail {
+  font-size: var(--font-micro);
+  color: var(--muted);
+  line-height: var(--line-h-tight);
+}
+
+.wb-batch-phase.is-now {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.wb-batch-phase.is-now .wb-batch-phase-en,
+.wb-batch-phase.is-now .wb-batch-phase-title { color: var(--accent); }
+
+.wb-batch-phase.is-pass {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.wb-batch-phase.is-pass .wb-batch-phase-en { color: var(--ok); }
+
+.wb-batch-phase.is-fail {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.wb-batch-phase.is-fail .wb-batch-phase-en,
+.wb-batch-phase.is-fail .wb-batch-phase-title { color: var(--danger); }
+
+.wb-batch-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* 条目列表：每个条目是一张沉底色的小块，行内三栏（路径 / 原文 / 新文）。 */
+.wb-batch-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 520px;
+  overflow: auto;
+}
+
+.wb-batch-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-left-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.wb-batch-row[data-status="ready"] { border-left-color: var(--border-strong); }
+.wb-batch-row[data-status="path_unsafe"],
+.wb-batch-row[data-status="stale_after_prev"] { border-left-color: var(--danger); }
+.wb-batch-row[data-status="need_path"],
+.wb-batch-row[data-status="need_old"],
+.wb-batch-row[data-status="no_change"],
+.wb-batch-row[data-status="empty_content"],
+.wb-batch-row[data-status="blank"] { border-left-color: #d8a13a; }
+
+.wb-batch-row.is-hot {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.wb-batch-row-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.wb-batch-idx {
+  font-family: var(--mono);
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  min-width: 18px;
+}
+
+/* 操作类型开关：两个紧邻的方角按钮，选中态用强调色描边，不用 pill。 */
+.wb-batch-kind {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.wb-batch-kind button {
+  padding: 0 var(--space-3);
+  height: var(--control-h);
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--font-xs);
+}
+
+.wb-batch-kind button + button { border-left: 1px solid var(--border); }
+
+.wb-batch-kind button.is-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: var(--weight-semibold);
+}
+
+.wb-batch-path {
+  flex: 1 1 220px;
+  min-width: 160px;
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: var(--font-xs);
+}
+
+.wb-batch-path:hover { border-color: var(--border-strong); }
+
+.wb-batch-path:focus-visible,
+.wb-batch-text:focus-visible,
+.wb-batch-kind button:focus-visible,
+.wb-batch-del:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.wb-batch-tag {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-micro);
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.wb-batch-tag-ready { color: var(--ok); border-color: var(--ok); }
+.wb-batch-tag-path_unsafe,
+.wb-batch-tag-stale_after_prev { color: var(--danger); border-color: var(--danger); }
+.wb-batch-tag-need_path,
+.wb-batch-tag-need_old,
+.wb-batch-tag-no_change,
+.wb-batch-tag-empty_content,
+.wb-batch-tag-blank { color: #d8a13a; border-color: #d8a13a; }
+
+.wb-batch-del {
+  height: var(--control-h);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--font-xs);
+}
+
+.wb-batch-del:hover { color: var(--danger); border-color: var(--danger); }
+
+/* 原文 / 新文两栏等宽；不同操作类型的条目只显示一栏（write 没有原文）。 */
+.wb-batch-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.wb-batch-single { display: grid; grid-template-columns: minmax(0, 1fr); }
+
+.wb-batch-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-micro);
+  color: var(--muted);
+  font-weight: var(--weight-regular);
+}
+
+.wb-batch-text {
+  min-height: 54px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-code);
+  color: var(--text-body);
+  font-family: var(--mono);
+  font-size: var(--font-xs);
+  line-height: var(--line-h-code);
+  resize: vertical;
+}
+
+.wb-batch-text:hover { border-color: var(--border-strong); }
+
+.wb-batch-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-micro);
+  color: var(--muted);
+  font-weight: var(--weight-regular);
+}
+
+.wb-batch-hint {
+  margin: 0;
+  font-size: var(--font-micro);
+  color: #d8a13a;
+  line-height: var(--line-h-tight);
+}
+
+.wb-batch-note,
+.wb-batch-empty {
+  margin: 0;
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+
+.wb-batch-empty {
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  line-height: var(--line-h-body);
+}
+
+/* 结果区：三段语义的落点，配色随状态切换。 */
+.wb-batch-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.wb-batch-result-done { border-color: var(--ok); background: var(--ok-bg); }
+.wb-batch-result-failed { border-color: var(--danger); background: var(--danger-bg); }
+.wb-batch-result-rollback { border-color: #d8a13a; }
+
+.wb-batch-result-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.wb-batch-result-label {
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+}
+
+.wb-batch-code {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: var(--font-micro);
+  color: var(--danger);
+}
+
+.wb-batch-result-meta {
+  font-size: var(--font-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-batch-result-detail,
+.wb-batch-notice,
+.wb-batch-foot {
+  margin: 0;
+  font-size: var(--font-xs);
+  line-height: var(--line-h-body);
+  color: var(--text-body);
+}
+
+.wb-batch-notice { color: var(--accent); }
+.wb-batch-foot { color: var(--muted); font-size: var(--font-micro); }
+
+.wb-batch-files {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-batch-file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-xs);
+}
+
+.wb-batch-file.is-applied { background: var(--ok-bg); }
+.wb-batch-file.is-rolled_back { background: var(--danger-bg); }
+
+.wb-batch-file-state {
+  min-width: 44px;
+  color: var(--muted);
+  font-size: var(--font-micro);
+}
+
+.wb-batch-file.is-applied .wb-batch-file-state { color: var(--ok); }
+.wb-batch-file.is-rolled_back .wb-batch-file-state { color: var(--danger); }
+
+.wb-batch-file-path {
+  font-family: var(--mono);
+  font-size: var(--font-xs);
+  color: var(--text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-batch-file-ops {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--font-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1080px) {
+  .wb-batch-pair { grid-template-columns: minmax(0, 1fr); }
+  .wb-batch-phasebar { grid-template-columns: minmax(0, 1fr); }
+}

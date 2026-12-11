@@ -1,0 +1,486 @@
+/*
+ * 空状态组件样式：快速开始 / 最近任务 / 五阶段引导。
+ * 只引用 tokens.css 的语义变量，跟随明暗主题；无渐变、无发光、无装饰性阴影、无 pill 圆角。
+ * 前缀 wb-qs- / wb-recent- / wb-guide- 独立命名空间，避免与既有 .wb-empty / .wb-pipe 冲突。
+ */
+
+/* ===== 快速开始：五张示例任务卡 ===== */
+.wb-qs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: calc(var(--space-4) - var(--space-1)) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+}
+
+.wb-qs-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.wb-qs-title {
+  font-size: var(--font-title);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text);
+  line-height: var(--line-h-tight);
+}
+
+.wb-qs-hint {
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+
+.wb-qs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-qs-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-body);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.wb-qs-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.wb-qs-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.wb-qs-card[data-static='true'] {
+  cursor: default;
+}
+
+.wb-qs-card[data-static='true']:hover {
+  border-color: var(--border);
+  background: var(--surface-sunken);
+}
+
+.wb-qs-card-top {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.wb-qs-index {
+  font: var(--weight-medium) var(--font-micro)/1.4 var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
+.wb-qs-card-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+}
+
+.wb-qs-stage {
+  margin-left: auto;
+  font: var(--font-micro)/1.4 var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 4px;
+}
+
+.wb-qs-prompt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--font-xs);
+  line-height: var(--line-h-body);
+  color: var(--muted);
+}
+
+.wb-qs-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.wb-qs-tool {
+  font: var(--font-micro)/1.5 var(--mono);
+  color: var(--muted);
+  background: var(--surface-code);
+  border: 1px solid var(--border-faint);
+  border-radius: var(--radius-sm);
+  padding: 0 4px;
+}
+
+/* ===== 最近任务：本地缓存里最近几次任务 ===== */
+.wb-recent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: calc(var(--space-3) - var(--space-1)) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+}
+
+.wb-recent-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.wb-recent-title {
+  font-size: var(--font-title);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text);
+  line-height: var(--line-h-tight);
+}
+
+.wb-recent-meta {
+  font-size: var(--font-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-recent-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.wb-recent-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: baseline;
+  width: 100%;
+  min-height: var(--row-h);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  color: var(--text-body);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wb-recent-row:hover {
+  background: var(--surface-hover);
+  border-left-color: var(--border-strong);
+}
+
+.wb-recent-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--surface-hover);
+}
+
+.wb-recent-row[data-static='true'] {
+  cursor: default;
+}
+
+.wb-recent-row[data-static='true']:hover {
+  background: none;
+  border-left-color: transparent;
+}
+
+.wb-recent-when {
+  font: var(--font-micro)/1.5 var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.wb-recent-task {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-sm);
+}
+
+.wb-recent-stats {
+  font: var(--font-micro)/1.5 var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.wb-recent-stats.bad { color: var(--danger); }
+
+.wb-recent-empty {
+  font-size: var(--font-xs);
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* ===== 五阶段引导：循环图 + 每格说明 ===== */
+.wb-guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: calc(var(--space-4) - var(--space-1)) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+}
+
+.wb-guide-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.wb-guide-title {
+  font-size: var(--font-title);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text);
+  line-height: var(--line-h-tight);
+}
+
+.wb-guide-hint {
+  font-size: var(--font-xs);
+  color: var(--muted);
+  flex: 1 1 240px;
+}
+
+.wb-guide-loop {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-guide-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-body);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+/* 创新 1：阶段耗时微条。用现有 data-active 状态映射视觉刻度，五格宽度递进，
+   不新增 DOM、不新增颜色令牌、不发光不渐变——仅以边框灰度表达阶段进度。 */
+.wb-guide-slot::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0; height: 2px; width: var(--stage-progress, 0%);
+  background: var(--faint);
+  transition: width 120ms ease;
+}
+/* 五格是 <ol> 下五个 <li.wb-guide-slot-item>，button 各自是 li 的唯一子元素，
+   因此刻度必须按外层 li 排序，不能按 button 的 nth-child（那样每格都是第 1 个）。 */
+.wb-guide-loop > li:nth-child(1) .wb-guide-slot { --stage-progress: 20%; }
+.wb-guide-loop > li:nth-child(2) .wb-guide-slot { --stage-progress: 40%; }
+.wb-guide-loop > li:nth-child(3) .wb-guide-slot { --stage-progress: 60%; }
+.wb-guide-loop > li:nth-child(4) .wb-guide-slot { --stage-progress: 80%; }
+.wb-guide-loop > li:nth-child(5) .wb-guide-slot { --stage-progress: 100%; }
+.wb-guide-slot[data-active='true']::after { background: var(--accent); }
+
+.wb-guide-slot:hover { background: var(--surface-hover); }
+
+.wb-guide-slot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.wb-guide-slot[data-static='true'] { cursor: default; }
+.wb-guide-slot[data-static='true']:hover { background: var(--surface-sunken); }
+
+.wb-guide-slot[data-active='true'] {
+  border-color: var(--accent);
+  border-top-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.wb-guide-slot-top {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.wb-guide-order {
+  font: var(--font-micro)/1.4 var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-guide-name {
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+}
+
+.wb-guide-en {
+  margin-left: auto;
+  font: var(--font-micro)/1.4 var(--mono);
+  color: var(--muted);
+  letter-spacing: var(--tracking-micro);
+}
+
+.wb-guide-question {
+  font-size: var(--font-xs);
+  line-height: var(--line-h-body);
+  color: var(--muted);
+  min-height: 2.8em;
+}
+
+.wb-guide-tools {
+  font: var(--font-micro)/1.5 var(--mono);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-guide-loopback {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-xs);
+  color: var(--muted);
+}
+
+.wb-guide-loopback-line {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--border);
+}
+
+.wb-guide-detail {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-faint);
+  border-radius: var(--radius-sm);
+  background: var(--surface-code);
+  font-size: var(--font-xs);
+  line-height: 1.6;
+}
+
+.wb-guide-detail dt { color: var(--muted); }
+.wb-guide-detail dd { margin: 0; color: var(--text-body); }
+.wb-guide-detail dd.mono { font-family: var(--mono); color: var(--muted); }
+
+/* ===== 收起 / 展开开关：三件套共用，标题行最右侧一枚文字按钮 ===== */
+/* 图标用边框画的三角，不用字符或表情；收起时朝右，展开时朝下。 */
+.wb-collapse-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  min-height: var(--control-h);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: var(--font-xs);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-h-body);
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+
+.wb-collapse-toggle:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.wb-collapse-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.wb-collapse-caret {
+  width: 0;
+  height: 0;
+  border-left: 4px solid currentColor;
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+}
+
+.wb-collapse-toggle[data-collapsed='false'] .wb-collapse-caret {
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-top: 4px solid currentColor;
+  border-bottom: 0;
+}
+
+/* 收起后的一行摘要：跟随标题基线，不换行，超长省略；语义同面板 meta 文案。 */
+.wb-collapse-summary {
+  min-width: 0;
+  flex: 1 1 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--font-xs)/var(--line-h-body) var(--mono);
+  color: var(--muted);
+}
+
+/* 收起态只留标题行，纵向留白收到与其它面板一致的节奏。 */
+.wb-qs[data-collapsed='true'],
+.wb-recent[data-collapsed='true'],
+.wb-guide[data-collapsed='true'] {
+  gap: 0;
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+@media (max-width: 720px) {
+  .wb-guide-loop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wb-qs-grid { grid-template-columns: minmax(0, 1fr); }
+  /* 窄屏标题行会换行：摘要独占一行，开关仍贴右。 */
+  .wb-collapse-summary { order: 3; flex-basis: 100%; }
+}

@@ -1,0 +1,131 @@
+{
+  "appId": "com.craft.desktop",
+  "productName": "Craft",
+  "copyright": "Craft · 匠造",
+  "directories": {
+    "output": "release",
+    "buildResources": "build"
+  },
+  "files": [
+    "main.js",
+    "preload.js",
+    "package.json"
+  ],
+  /*
+   * 运行时资源目录必须叫 runtime，不能叫 app。
+   *
+   * 问题记录（实测，桌面端双击无反应 / 装完打不开）：
+   * 之前所有 extraResources 都铺到 resources/app 下，
+   * 而 resources/app 是 **Electron 保留的应用目录名** ——
+   * 它一旦存在，Electron 就把它当成应用根，去那里找 main.js；
+   * 但那里只有 backend/frontend/node_modules，没有 main.js，
+   * 于是主进程启动即静默退出（无窗口、无日志、无错误码）。
+   *
+   * 改名成 runtime 后，Electron 正常从 app.asar 加载 main.js，
+   * 业务资源仍旧整棵铺在 resources/runtime 下。
+   */
+  "extraResources": [
+    {
+      "from": "../frontend/dist",
+      "to": "runtime/frontend/dist",
+      "filter": ["**/*"]
+    },
+    {
+      "from": "../backend/dist",
+      "to": "runtime/backend/dist",
+      "filter": ["**/*"]
+    },
+    {
+      "from": "../backend/src",
+      "to": "runtime/backend/src",
+      "filter": ["**/*.ts", "**/*.json"]
+    },
+    {
+      "from": "../node_modules/better-sqlite3",
+      "to": "runtime/node_modules/better-sqlite3",
+      "filter": ["package.json", "lib/**", "prebuilds/**"]
+    },
+    {
+      /* drizzle-orm 也是运行期 require：better-sqlite3 缺失时由代码 try/catch 降级，
+         所以它必须作为**实体文件**存在，不能打进 bundle。 */
+      "from": "../node_modules/drizzle-orm",
+      "to": "runtime/node_modules/drizzle-orm",
+      "filter": ["package.json", "**/*.js", "**/*.cjs", "!**/*.map"]
+    },
+    {
+      "from": "../node_modules/node-addon-api",
+      "to": "runtime/node_modules/node-addon-api",
+      "filter": ["**/*"]
+    },
+    {
+      "from": "../node_modules/node-pty",
+      "to": "runtime/node_modules/node-pty",
+      "filter": ["package.json", "lib/**", "prebuilds/win32-x64/**"]
+    },
+    {
+      "from": "../node_modules/ws",
+      "to": "runtime/node_modules/ws",
+      "filter": ["package.json", "index.js", "wrapper.mjs", "lib/**"]
+    },
+    {
+      "from": "../node_modules/web-tree-sitter",
+      "to": "runtime/node_modules/web-tree-sitter",
+      "filter": ["package.json", "tree-sitter.js", "tree-sitter.wasm"]
+    },
+    {
+      "from": "../node_modules/tree-sitter-wasms",
+      "to": "runtime/node_modules/tree-sitter-wasms",
+      "filter": ["package.json", "out/**"]
+    },
+    {
+      "from": "../package.json",
+      "to": "runtime/package.json"
+    }
+  ],
+  "win": {
+    "signAndEditExecutable": false,
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "build/icon.ico"
+  },
+  /*
+   * 两种产物都要，用途不同：
+   * - nsis= 安装版（写注册表、建快捷方式、走卸载流程）
+   * - portable= 免安装单文件 exe，双击即开、不写注册表
+   *
+   * 为什么保留 portable：改动代码后重新打包，用户只需替换那一个 exe 就能用，
+   * 不必每次卸载重装。artifactName 按 target 区分，避免两个 exe 抢同一个文件名。
+   */
+  /*
+   * 固定解压目录名。
+   *
+   * 修过的真实缺陷（实测「找不到 ffmpeg.dll」）：
+   * portable 默认每次启动解压到一个**随机**临时目录。实测 92MB 产物解压要 6–9 秒，
+   * 这段时间窗口还没出来；用户见没反应往往再双击一次 —— 两个实例并发往不同目录解压，
+   * 先启动的那个可能加载到尚未写完的 DLL，表现就是「找不到 ffmpeg.dll」或白窗。
+   *
+   * 用固定的 unpackDirName 让同一版本复用同一个解压结果：
+   * 首次解压完成后，后续启动直接命中已有目录，秒开，也不再有多实例各解压一份的开销。
+   */
+  "portable": {
+    "artifactName": "${productName}-${version}-portable.${ext}",
+    "unpackDirName": "Craft-${version}"
+  },
+  "nsis": {
+    "artifactName": "${productName}-${version}-setup.${ext}",
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Craft · 匠造"
+  }
+}

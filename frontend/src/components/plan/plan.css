@@ -1,0 +1,306 @@
+/*
+ * Plan 工作流面板样式：按阶段分组的计划清单 + 确认条。
+ * 只引用 tokens.css 的语义变量，跟随明暗主题；
+ * 不使用渐变、发光、装饰性阴影与 pill 圆角，层次靠 1px 边框与灰度分层。
+ * 前缀 wb-plan- 独立命名空间，不与既有 .step / .wb-pipe-* 冲突。
+ */
+
+.wb-plan {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.wb-plan-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border-faint);
+  background: var(--surface-sunken);
+}
+
+.wb-plan-title {
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-h-tight);
+  color: var(--text);
+}
+
+.wb-plan-meta {
+  font-size: var(--font-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-plan-source {
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: var(--weight-regular) var(--font-xs)/var(--line-h-tight) var(--mono);
+  letter-spacing: var(--tracking-micro);
+  color: var(--muted);
+}
+
+/* 任务原文：单行截断，完整内容在 title 里，不撑高面板。 */
+.wb-plan-task {
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border-faint);
+  color: var(--text-body);
+  font-size: var(--font-md);
+  line-height: var(--line-h-ui);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wb-plan-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  gap: var(--space-3);
+}
+
+.wb-plan-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.wb-plan-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--border-faint);
+}
+
+.wb-plan-group-zh {
+  font-size: var(--font-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text);
+}
+
+.wb-plan-group-en {
+  font: var(--weight-regular) var(--font-micro)/var(--line-h-tight) var(--mono);
+  letter-spacing: var(--tracking-caps);
+  color: var(--muted);
+}
+
+.wb-plan-group-count {
+  margin-left: auto;
+  font-size: var(--font-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-plan-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-plan-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.wb-plan-step:hover { background: var(--surface-hover); }
+.wb-plan-step.is-open { border-color: var(--border); background: var(--surface-sunken); }
+/* 定位高亮：与流水线格子同规格的内嵌描边，不叠加双层。 */
+.wb-plan-step.is-focus { border-color: var(--accent); background: var(--accent-soft); }
+.wb-plan-step.is-optional .wb-plan-step-goal { color: var(--muted); }
+.wb-plan-step.is-failed .wb-plan-step-idx { color: var(--danger); }
+
+.wb-plan-step-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--row-h);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wb-plan-step-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.wb-plan-step-idx {
+  min-width: 12px;
+  font: var(--font-xs)/var(--line-h-tight) var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-plan-step-tool {
+  min-width: 54px;
+  font: var(--weight-medium) var(--font-xs)/var(--line-h-tight) var(--mono);
+  color: var(--text-body);
+}
+
+.wb-plan-step-flag {
+  padding: 0 3px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font: var(--weight-regular) var(--font-micro)/var(--line-h-tight) var(--sans);
+  color: var(--muted);
+}
+
+.wb-plan-step-goal {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-sm);
+  line-height: var(--line-h-tight);
+  color: var(--text);
+}
+
+.wb-plan-step-caret {
+  font: var(--font-xs)/var(--line-h-tight) var(--mono);
+  color: var(--muted);
+}
+
+.wb-plan-step-expect {
+  display: flex;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-1) 26px;
+}
+
+.wb-plan-step-label {
+  flex: none;
+  font-size: var(--font-micro);
+  letter-spacing: var(--tracking-wide);
+  color: var(--muted);
+  line-height: var(--line-h-tight);
+}
+
+.wb-plan-step-expect-text {
+  font-size: var(--font-xs);
+  line-height: var(--line-h-tight);
+  color: var(--muted);
+}
+
+.wb-plan-step-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 var(--space-2) var(--space-2) 26px;
+  padding: var(--space-1) var(--space-2);
+  border-left: 2px solid var(--border-strong);
+  background: var(--surface-code);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.wb-plan-step-detail-text {
+  flex: 1;
+  min-width: 0;
+  font: var(--weight-regular) var(--font-xs)/var(--line-h-code) var(--mono);
+  color: var(--text-body);
+  word-break: break-word;
+}
+
+.wb-plan-step-observed {
+  flex-basis: 100%;
+  font: var(--weight-regular) var(--font-xs)/var(--line-h-code) var(--mono);
+  color: var(--ok);
+  word-break: break-word;
+}
+
+.wb-plan-step-observed.bad { color: var(--danger); }
+
+.wb-plan-empty {
+  display: flex;
+  align-items: center;
+  min-height: var(--empty-min-h);
+  padding: var(--space-4);
+}
+
+.wb-plan-empty-line {
+  font-size: var(--font-sm);
+  line-height: var(--line-h-body);
+  color: var(--muted);
+}
+
+.wb-plan-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--border);
+  background: var(--surface-sunken);
+}
+
+.wb-plan-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-xs);
+  color: var(--text-body);
+  cursor: pointer;
+}
+
+.wb-plan-skipped {
+  flex: 1;
+  min-width: 0;
+  font: var(--weight-regular) var(--font-xs)/var(--line-h-tight) var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wb-plan-actions {
+  display: inline-flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.wb-plan-btn {
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-body);
+  font: inherit;
+  font-size: var(--font-sm);
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.wb-plan-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+.wb-plan-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.wb-plan-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.wb-plan-btn.is-primary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: var(--weight-medium);
+}
+
+@media (max-width: 900px) {
+  .wb-plan-step-tool { min-width: 46px; }
+  .wb-plan-step-expect { padding-left: var(--space-4); }
+}

@@ -1,0 +1,303 @@
+/*
+ * 对话视图：紧凑气泡 + 工具调用卡片 + 输入区。
+ * 用户气泡靠右浅强调底，助手气泡靠左白底；工具调用折叠在 details 里，失败只染边框。
+ */
+
+/*
+ * 对话视图外壳：辅助块（阶段引导 / 快速开始 / 最近任务）按内容高度并各自可折叠，
+ * ChatPanel 吃掉剩余高度并自己滚动。
+ *
+ * 用 flex 列而不是 grid auto 行：grid 的 auto 行会按内容撑开，内容一多就把对话区
+ * 压成很窄的一条；辅助块也可能各自高到把对话挤出视口。flex + min-height:0 才能
+ * 保证「对话永远是可用高度，滚动发生在对话内部」。
+ */
+.wb-chat-with-guide {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+/*
+ * 上方辅助区的高度 = 拖拽比例（--chat-top-percent，由 useResizableRows 写入）：
+ * 用户在辅助区里看不到内容时往下拖，想让对话更大就往上拖。
+ * 比例由行内变量给，默认 30%，钳制在 0~72% 之间，保证对话至少留下约 28% 高度。
+ */
+.wb-chat-with-guide > .wb-chat-guide-top {
+  flex: 0 0 auto;
+  height: var(--chat-top-percent, 30%);
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+/* 辅助区内部三块仍是自然高度，不互相压缩。 */
+.wb-chat-guide-top > * { flex: 0 0 auto; }
+
+/* 上下拖拽分界：4px 命中带 + hover/聚焦时染强调色，视觉上是一条细线。 */
+.wb-chat-split {
+  flex: 0 0 auto;
+  height: 4px;
+  margin: 0;
+  cursor: row-resize;
+  background: transparent;
+  border-top: 1px solid var(--border);
+  transition: border-color var(--dur-base) var(--ease-out), background var(--dur-base) var(--ease-out);
+}
+.wb-chat-split:hover,
+.wb-chat-split:focus-visible { background: var(--accent-soft); border-top-color: var(--accent); }
+.wb-chat-split:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.wb-chat-with-guide > .chat-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  /* 对话面板永远自己滚，不把整个视图撑长。 */
+  overflow: hidden;
+}
+.chat-shell { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--bg); }
+.chat-head {
+  display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border); background: var(--surface);
+}
+.chat-head-title { font-size: var(--font-md); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-tight); }
+.chat-session { color: var(--muted); font-family: var(--mono); font-size: var(--font-xs); }
+.chat-status { color: var(--muted); font-size: var(--font-xs); margin-left: auto; }
+/* 常驻「新对话」按钮：贴在头部右端，和状态行同一行。
+   .chat-status 已吃掉剩余空间，这里只需固定尺寸与可点面积，不再叠加 margin。 */
+.chat-new {
+  flex: 0 0 auto; height: 22px; padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-body);
+  font-size: var(--font-xs); line-height: 1; cursor: pointer;
+  transition: color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out),
+    background var(--dur-base) var(--ease-out);
+}
+.chat-new:hover { background: var(--surface-hover); color: var(--text); border-color: var(--accent); }
+.chat-new:active { transform: translateY(1px); }
+.chat-new:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* 会话选择器：与 .chat-new 同高同风格，避免界面里出现两种按钮尺度。 */
+.chat-session-select {
+  flex: 0 0 auto; height: 22px; max-width: 22ch;
+  padding: 0 var(--space-1); cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-code); color: var(--text-body);
+  font-family: var(--mono); font-size: var(--font-xs);
+  transition: border-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+}
+.chat-session-select:hover { border-color: var(--border-strong); color: var(--text); }
+.chat-session-select:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* 删除按钮：危险操作，静息时同普通按钮，悬停才染危险色，避免常驻红色抢注意力。 */
+.chat-del {
+  flex: 0 0 auto; height: 22px; padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-body);
+  font-size: var(--font-xs); line-height: 1; cursor: pointer;
+  transition: color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out),
+    background var(--dur-base) var(--ease-out);
+}
+.chat-del:hover { background: var(--surface-hover); color: var(--danger); border-color: var(--danger); }
+.chat-del:active { transform: translateY(1px); }
+.chat-del:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.chat-status.bad { color: var(--danger); }
+.chat-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.chat-list { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); }
+/*
+ * 消息操作（复制 / 删除）：平时隐藏，悬停或键盘聚焦时才出现。
+ * 常驻会让每一条气泡都多出两个按钮、盖住正文；键盘用户靠 :focus-within 同样可达。
+ */
+.chat-msg-actions {
+  display: flex; gap: var(--space-1);
+  justify-content: flex-end;
+  margin-top: var(--space-1);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.chat-msg:hover .chat-msg-actions,
+.chat-msg:focus-within .chat-msg-actions { opacity: 1; }
+/* 触屏没有 hover：始终显示，否则用户根本点不到。 */
+@media (hover: none) {
+  .chat-msg-actions { opacity: 1; }
+}
+.chat-msg-action {
+  height: 20px; padding: 0 var(--space-2);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: transparent; color: var(--muted);
+  font-size: 11px; line-height: 1; cursor: pointer;
+  transition: color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out),
+    background var(--dur-base) var(--ease-out);
+}
+.chat-msg-action:hover:not(:disabled) { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
+.chat-msg-action.danger:hover:not(:disabled) { color: var(--danger); border-color: var(--danger); }
+.chat-msg-action:disabled { color: var(--faint); cursor: default; }
+.chat-msg-action:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* 对话内搜索：贴在列表上方，常驻但低调，不抢正文注意力。 */
+.chat-search {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-1) var(--space-4);
+  border-bottom: 1px solid var(--border-faint);
+}
+.chat-search-input {
+  flex: 1 1 auto; min-width: 0; height: 24px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-code); color: var(--text-body);
+  font-size: var(--font-xs);
+}
+.chat-search-input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.chat-search-input::placeholder { color: var(--faint); }
+.chat-search-count { flex: 0 0 auto; color: var(--muted); font-size: 11px; }
+.chat-search-empty { margin: 0; padding: var(--space-3) var(--space-4); color: var(--muted); font-size: var(--font-sm); }
+
+/* 就地编辑提问：与气泡同宽，等宽字体便于看清原文，不引入新尺寸体系。 */
+.chat-msg.user.editing { display: flex; flex-direction: column; gap: var(--space-1); }
+.chat-msg-edit {
+  width: 100%; min-height: 28px; padding: var(--space-2);
+  border: 1px solid var(--accent); border-radius: var(--radius-sm);
+  background: var(--surface-code); color: var(--text);
+  font-family: inherit; font-size: var(--font-md); line-height: var(--line-h-body);
+  resize: vertical;
+}
+.chat-msg-edit:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.chat-msg {
+  max-width: 640px; padding: var(--space-2) var(--space-3); border-radius: var(--radius);
+  font-size: var(--font-md); line-height: var(--line-h-body); white-space: pre-wrap; word-break: break-word;
+  letter-spacing: var(--tracking-tight);
+}
+.chat-msg.user {
+  align-self: flex-end; background: var(--accent-soft); color: var(--text);
+  border: 1px solid var(--border);
+  /* meta 行（第 N 轮 · HH:MM）叠在正文下方右对齐：flex 列让两行各占一行。 */
+  display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1);
+}
+.chat-msg.assistant {
+  align-self: flex-start; background: var(--surface); color: var(--text-body);
+  border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: var(--space-1);
+}
+/* 最终回答：左侧强调竖线 + 「结论」小标签，让用户一眼分辨「过程」与「答案」。
+   竖线用 --accent 且只有 2px，不加背景色/阴影，保持既有克制风格。 */
+.chat-msg.assistant.answer {
+  border-left: 2px solid var(--accent);
+  padding-left: var(--space-3);
+}
+.chat-answer-tag {
+  align-self: flex-start;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: var(--font-micro);
+  letter-spacing: var(--tracking-wide);
+  text-transform: none;
+}
+.chat-state-note { color: var(--muted); font-size: var(--font-xs); }
+.chat-state-note.bad { color: var(--danger); }
+/* 气泡元信息行：mono 弱信息（第 N 轮 · HH:MM），用 --muted 保住 4.5:1 对比度。 */
+.chat-msg-meta {
+  color: var(--muted); font-family: var(--mono); font-size: var(--font-xs);
+  letter-spacing: var(--tracking-wide); font-variant-numeric: tabular-nums;
+}
+.chat-tool {
+  align-self: flex-start; max-width: 640px; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--surface-sunken); overflow: hidden;
+}
+.chat-tool.failed { border-color: var(--danger); background: var(--danger-bg); }
+.chat-tool summary {
+  display: flex; align-items: center; gap: 10px; padding: 6px 12px;
+  cursor: pointer; font-size: var(--font-sm); color: var(--text-body); list-style: none;
+}
+.chat-tool summary::-webkit-details-marker { display: none; }
+.chat-tool summary:hover { background: var(--surface-hover); }
+.chat-tool-name { font-family: var(--mono); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-tight); }
+.chat-tool-state { color: var(--muted); font-size: var(--font-xs); }
+.chat-tool-state.ok { color: var(--ok); }
+.chat-tool-state.bad { color: var(--danger); }
+/* 工具卡完成时刻：mono 弱信息，与 StepCard 的 step-at 徽标同一口径。 */
+.chat-tool-at {
+  color: var(--muted); font-family: var(--mono); font-size: var(--font-xs);
+  margin-left: auto; font-variant-numeric: tabular-nums;
+}
+.chat-tool-block {
+  margin: 0; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-faint);
+  background: var(--surface-code); max-height: 220px; overflow: auto;
+  font-family: var(--mono); font-size: var(--font-xs); line-height: var(--line-h-code); color: var(--text-body);
+}
+.chat-tool-block.bad { color: var(--danger); }
+/* 折叠态改动摘要（文件名 +N -M）：mono 数字与完成时刻同一层级；
+   路径放不下就截断，前缀与行数永不换行——否则摘要折行会把整张卡顶高。 */
+.chat-tool-change {
+  min-width: 0; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text-body); font-family: var(--mono); font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-tight);
+}
+/* bash 非 0 退出码：与 .chat-tool-state.bad 同一语义色，
+   让「命令跑完了但没成功」在折叠态一眼可见（不只靠展开后的 stderr）。 */
+.chat-tool-change.bad { color: var(--danger); }
+/* bash 折叠态的命令摘要：等宽、次要色，太长就省略，不与状态词抢注意力。 */
+.chat-tool-command {
+  min-width: 0; max-width: 42ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--muted); font-family: var(--mono); font-size: var(--font-xs);
+}
+/* 展开后的补丁行：行分类复用 ide/diffRows（file/hunk/add/del/context），
+   只在既有代码底上按语义色区分增删，不新增底色层。 */
+.chat-tool-diff {
+  list-style: none; margin: 0; padding: var(--space-2) 0; max-height: 220px; overflow: auto;
+  border-top: 1px solid var(--border-faint); background: var(--surface-code);
+}
+.chat-tool-diff-row {
+  display: flex; gap: var(--space-2); padding: 0 var(--space-4);
+  font: var(--font-xs)/var(--line-h-code) var(--mono); white-space: pre;
+}
+.chat-tool-diff-text { color: var(--text-body); }
+.chat-tool-diff-row.add .chat-tool-diff-text { color: var(--ok); }
+.chat-tool-diff-row.del .chat-tool-diff-text { color: var(--danger); }
+.chat-tool-diff-row.file .chat-tool-diff-text,
+.chat-tool-diff-row.hunk .chat-tool-diff-text { color: var(--muted); }
+.chat-tool-diff-more { padding: 0 var(--space-4); color: var(--muted); font-size: var(--font-xs); }
+/* 本轮改动汇总：与工具卡同一张卡片语言——折叠态一行标题 + 总量，展开后逐文件一行。 */
+.chat-run-diff {
+  align-self: stretch; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface-sunken); overflow: hidden;
+}
+.chat-run-diff summary {
+  display: flex; align-items: center; gap: var(--space-3); padding: 6px var(--space-4);
+  cursor: pointer; font-size: var(--font-sm); color: var(--text-body); list-style: none;
+}
+.chat-run-diff summary::-webkit-details-marker { display: none; }
+.chat-run-diff summary:hover { background: var(--surface-hover); }
+.chat-run-diff-title { font-weight: var(--weight-semibold); letter-spacing: var(--tracking-tight); }
+.chat-run-diff-total { margin-left: auto; color: var(--muted); font-size: var(--font-xs); font-variant-numeric: tabular-nums; }
+.chat-run-diff-list { list-style: none; margin: 0; padding: var(--space-1) 0 var(--space-2); border-top: 1px solid var(--border-faint); }
+.chat-run-diff-item > details > summary { padding: var(--space-1) var(--space-4); }
+.chat-run-diff-path {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text-body); font-family: var(--mono); font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
+}
+.chat-composer { border-top: 1px solid var(--border); background: var(--surface); padding: var(--space-2) var(--space-4) var(--space-3); }
+.chat-composer-inner { max-width: 860px; }
+.chat-composer textarea {
+  width: 100%; min-height: 52px; max-height: 160px; padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font: inherit; resize: vertical;
+}
+.chat-composer textarea:hover { border-color: var(--border-strong); }
+.chat-composer textarea:disabled { color: var(--faint); background: var(--surface-sunken); cursor: not-allowed; }
+.chat-composer-row { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+.chat-composer-spacer { flex: 1 1 auto; }
+.chat-hint { color: var(--muted); font-size: var(--font-xs); }
+
+/* 对话停靠侧栏（Trae 式右侧面板）：窄栏下气泡铺满、输入区贴底、工具卡可横滚。 */
+.wb-chat-dock { width: var(--chat-dock-w); min-width: var(--chat-dock-w-narrow); height: 100%; min-height: 0; overflow: hidden; border-left: 1px solid var(--border); background: var(--surface-sunken); }
+.wb-chat-dock .chat-shell { width: 100%; }
+.wb-chat-dock .chat-msg, .wb-chat-dock .chat-tool { max-width: 100%; }
+.wb-chat-dock .chat-head-title { font-size: var(--font-sm); }
+/* 停靠时主区的居中引导卡：复用空态卡形态，把"为什么空 + 出口"说清楚，不再一片空白。 */
+.wb-chat-dock .wb-main .wb-empty { min-height: 100%; }
+@media (max-width: 900px) {
+  .chat-msg, .chat-tool { max-width: 100%; }
+  .chat-list { padding: 12px 12px 8px; }
+  .chat-head, .chat-composer { padding-left: 12px; padding-right: 12px; }
+  /* 窄屏优先保住行数与前缀：路径截得更短，摘要仍是一行不换行。 */
+  .chat-tool-change { max-width: 12ch; }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "coding-agent",
+  "version": "0.1.0",
+  "protocol": "mcp",
+  "protocolVersion": "2024-11-05",
+  "description": "五阶段 Coding Agent 内核：浏览/定位/理解/修改/验证，注册表恰好七个工具。",
+  "entry": "dsh-adapter/mcp.ts",
+  "tools": [
+    "coding_agent_run",
+    "coding_agent_stream",
+    "coding_agent_session",
+    "coding_agent_extension"
+  ],
+  "capabilities": {
+    "tools": true,
+    "resources": false,
+    "prompts": false
+  },
+  "limits": {
+    "coreTools": 7,
+    "newCoreTools": 0
+  }
+}

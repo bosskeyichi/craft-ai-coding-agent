@@ -1,0 +1,210 @@
+/*
+ * 工作区与编辑器：左侧目录树、右侧文件内容，只用细边框与灰度分层，不做卡片装饰。
+ * 编辑区的行号、语法高亮与选区由 CodeMirror 6 内核绘制，样式只做容器与令牌对接。
+ */
+
+.ws {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  margin: 10px 12px;
+  min-height: 320px;
+}
+
+.ws-tree {
+  padding: 10px 8px;
+  max-height: 460px;
+  overflow: auto;
+}
+
+.ws-tree-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0 6px 8px;
+}
+
+.ws-view {
+  padding: 12px 14px;
+  border-left: 1px solid var(--border);
+  min-width: 0;
+}
+
+.tree {
+  font-size: 13px;
+}
+
+.tree-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.tree-item:hover {
+  background: var(--surface-hover);
+}
+
+.tree-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.tree-item.active {
+  background: var(--surface-active);
+  font-weight: 600;
+}
+
+.tree-item .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tree-item .sz {
+  margin-left: auto;
+  padding-left: 10px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--font-xs);
+}
+
+.tree .caret {
+  flex: 0 0 auto;
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  border-left: 4px solid var(--muted);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform 0.1s ease;
+}
+
+.tree .caret.open {
+  transform: rotate(90deg);
+}
+
+.tree .caret.leaf {
+  border-left-color: transparent;
+}
+
+.tree .tree-empty {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 3px 6px;
+}
+
+.ws-code {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  max-height: 420px;
+  overflow: auto;
+  white-space: pre;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-body);
+  background: var(--surface-code);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.ws-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ws-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.ws-note.err {
+  color: var(--danger);
+}
+
+.ed {
+  margin: 10px 12px;
+}
+
+.ed-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.ed-bar .spacer {
+  flex: 1 1 auto;
+}
+
+/* 编辑区容器：编辑器内核是 CodeMirror 6，行号 gutter 与语法高亮由内核绘制，
+   这里只定容器边框、底色与最大高度，配色细节在组件的 EditorView.theme 里按同一套令牌给。 */
+.ed-body {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-code);
+  overflow: hidden;
+}
+
+.ed-body:focus-within {
+  border-color: var(--border-strong);
+}
+
+/* 编辑器内核挂载点：尺寸与滚动交给 CodeMirror 自己的 scroller，字号行高与工作区预览一致。 */
+.ed-cm {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ed-cm .cm-editor {
+  min-height: 300px;
+}
+
+.ed-cm .cm-scroller {
+  max-height: 520px;
+}
+
+.ed-path {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-code);
+}
+
+.ed-target {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.ed-status {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ed-status.bad {
+  color: var(--danger);
+}
+
+.ed-status.good {
+  color: var(--ok);
+}
+
+.ed-code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--danger);
+  min-height: 16px;
+}

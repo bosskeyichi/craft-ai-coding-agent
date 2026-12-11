@@ -1,0 +1,21 @@
+{
+  "name": "coding-agent-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "author": "何世瑜",
+  "license": "MIT",
+  "description": "Craft · 匠造 桌面壳：Electron 承载本机后端与前端产物，打包为 Windows 安装包",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "cross-env CODING_AGENT_DEV=1 electron .",
+    "build:frontend": "npm --prefix ../frontend run build",
+    "bundle:backend": "esbuild ../backend/src/cli.ts --bundle --platform=node --format=esm --target=node20 --external:better-sqlite3 --external:drizzle-orm --external:web-tree-sitter --external:ws --external:node-pty --outfile=../backend/dist/cli.mjs --log-level=warning",
+    "package:win": "npm run build:frontend && npm run bundle:backend && electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}

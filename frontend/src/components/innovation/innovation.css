@@ -1,0 +1,507 @@
+/*
+ * 创新交互面板样式：五阶段流水线 + 会话分支树。
+ * 只引用 tokens.css 的语义变量，跟随明暗主题；不使用渐变、发光、装饰性阴影与 pill 圆角。
+ * 前缀 wb-pipe- / wb-branch- 独立命名空间，避免与既有 .step / .badge 冲突。
+ */
+
+/* ===== 五阶段流水线 ===== */
+.wb-pipe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.wb-pipe-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.wb-pipe-title {
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-h-tight);
+  color: var(--text);
+}
+
+.wb-pipe-meta {
+  font-size: var(--font-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-pipe-meta.bad { color: var(--danger); }
+.wb-pipe-meta.wb-pipe-elapsed { margin-left: auto; font-family: var(--mono); }
+
+.wb-pipe-rail {
+  position: relative;
+  height: 2px;
+  background: var(--border-faint);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.wb-pipe-rail-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 140ms ease;
+}
+
+.wb-pipe-cells {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-pipe-slot { min-width: 0; }
+
+.wb-pipe-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  min-height: var(--pipe-cell-h);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-body);
+  font: inherit;
+  text-align: left;
+  transition: border-color 120ms ease, background 120ms ease, opacity 120ms ease;
+}
+
+button.wb-pipe-cell { cursor: pointer; }
+button.wb-pipe-cell:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+button.wb-pipe-cell:active { background: var(--surface-active); }
+/* 键盘聚焦环与树行同规格：内嵌 2px，不与卡片边框叠成双层描边。 */
+.wb-pipe-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* 四态底纹：pending 压暗表达"未进入"，done 提到面板面，active/failed 用语义底色。 */
+.wb-pipe-cell.is-pending { opacity: 0.55; }
+.wb-pipe-cell.is-done { background: var(--surface); border-color: var(--border-strong); }
+.wb-pipe-cell.is-done .wb-pipe-name { color: var(--text); }
+.wb-pipe-cell.is-active { border-color: var(--accent); background: var(--accent-soft); }
+.wb-pipe-cell.is-failed { border-color: var(--danger); background: var(--danger-bg); }
+.wb-pipe-cell.is-focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.wb-pipe-idx {
+  font: var(--font-xs)/var(--line-h-tight) var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-pipe-cell.is-active .wb-pipe-idx {
+  color: var(--accent);
+  animation: wb-pipe-pulse 1100ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-pipe-cell.is-active .wb-pipe-idx { animation: none; }
+  .wb-pipe-rail-fill { transition: none; }
+}
+
+@keyframes wb-pipe-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.wb-pipe-name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-h-tight);
+  color: var(--text);
+}
+
+.wb-pipe-en {
+  font: var(--weight-regular) var(--font-xs)/var(--line-h-tight) var(--mono);
+  letter-spacing: var(--tracking-micro);
+  color: var(--muted);
+}
+
+.wb-pipe-count,
+.wb-pipe-bytes {
+  font: var(--weight-regular) var(--font-xs)/var(--line-h-tight) var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-pipe-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+/* 工具芯片：mono + 500 字重，靠边框与面板面区分，不做彩色标签。 */
+.wb-pipe-tool {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: var(--weight-medium) var(--font-xs)/var(--line-h-tight) var(--mono);
+  color: var(--muted);
+}
+
+.wb-pipe-tool em {
+  margin-left: var(--space-1);
+  font-style: normal;
+  font-weight: var(--weight-regular);
+  color: var(--muted);
+}
+
+.wb-pipe-err {
+  margin-top: 1px;
+  font: var(--weight-medium) var(--font-xs)/var(--line-h-tight) var(--mono);
+  color: var(--danger);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== 会话分支树 ===== */
+.wb-branch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.wb-branch-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.wb-branch-title {
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--line-h-tight);
+  color: var(--text);
+}
+
+.wb-branch-meta {
+  font-size: var(--font-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-branch-meta.bad { color: var(--danger); }
+
+.wb-branch-lanes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-branch-lane {
+  display: grid;
+  grid-template-columns: var(--lane-rail-w) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.wb-branch-rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-top: 7px;
+}
+
+.wb-branch-rail::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--border);
+}
+
+.wb-branch-lane:first-child .wb-branch-rail::before { top: 8px; }
+.wb-branch-lane:last-child .wb-branch-rail::before { bottom: auto; height: 8px; }
+
+.wb-branch-dot {
+  position: relative;
+  width: var(--dot-xs);
+  height: var(--dot-xs);
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.wb-branch-lane.is-main .wb-branch-dot { background: var(--accent); }
+.wb-branch-lane.is-failed .wb-branch-dot { background: var(--danger); }
+
+.wb-branch-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) 0 var(--space-2) var(--space-2);
+  min-width: 0;
+}
+
+.wb-branch-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.wb-branch-name {
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text);
+}
+
+.wb-branch-badge {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: var(--weight-medium) var(--font-xs)/var(--line-h-tight) var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-branch-badge.is-failed { border-color: var(--danger); color: var(--danger); }
+.wb-branch-badge.is-pending { border-style: dashed; }
+.wb-branch-badge.is-ok { border-color: var(--ok); color: var(--ok); }
+
+.wb-branch-sum,
+.wb-branch-from,
+.wb-branch-folded {
+  font-size: var(--font-xs);
+  line-height: var(--line-h-body);
+  color: var(--muted);
+}
+
+.wb-branch-folded { font-family: var(--mono); }
+
+.wb-branch-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.wb-branch-step {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--muted);
+  font: var(--weight-medium) var(--font-xs)/var(--line-h-tight) var(--mono);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+/* 步骤 chip：hover / 按下 / 键盘聚焦三态齐备，bad 用 danger 边线，is-focus 表示"正在回看这一步"。 */
+.wb-branch-step { transition: border-color 120ms ease, color 120ms ease, background 120ms ease; }
+.wb-branch-step:hover { border-color: var(--border-strong); color: var(--text-body); background: var(--surface-hover); }
+.wb-branch-step:active { background: var(--surface-active); }
+.wb-branch-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wb-branch-step.bad { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
+.wb-branch-step.is-focus { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.wb-branch-step.is-focus:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+
+.wb-branch-step em {
+  font-style: normal;
+  color: var(--muted);
+}
+
+.wb-branch-step.is-focus em { color: var(--accent); }
+.wb-branch-stage { color: var(--muted); }
+.wb-branch-err { color: var(--danger); }
+
+/* ===== 空态骨架：没有步骤时也把五格铺满 ===== */
+/* 空态不做整体降透明：降透明=「不可用」，这里要的是「还没开始，但形已在此」。 */
+.wb-pipe.is-empty .wb-pipe-cell.is-pending { opacity: 1; border-style: dashed; }
+
+.wb-pipe-ghost-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+/* 幽灵工具：虚线边框表达"计划内的工具，尚未调用"，不降透明以免与禁用态混淆。 */
+.wb-pipe-ghost {
+  padding: 0 var(--space-1);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  font: var(--weight-medium) var(--font-xs)/var(--line-h-tight) var(--mono);
+  color: var(--muted);
+}
+
+/* ===== 阶段体量条：一格里按占比画一条 2px 细线，不做数字表 ===== */
+.wb-pipe-bar {
+  position: relative;
+  display: block;
+  height: 2px;
+  margin-top: var(--space-1);
+  background: var(--border-faint);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.wb-pipe-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 140ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-pipe-bar-fill { transition: none; }
+}
+
+.wb-pipe-cell.is-failed .wb-pipe-bar-fill { background: var(--danger); }
+
+.wb-pipe-ratio {
+  margin-left: var(--space-1);
+  font-style: normal;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== 失败热点：同一错误码按阶段 × 工具聚合，点一下回到现场 ===== */
+.wb-pipe-hot {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-faint);
+}
+
+.wb-pipe-hot-head {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--font-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+}
+
+.wb-pipe-hot-head em {
+  font-style: normal;
+  font-weight: var(--weight-regular);
+  color: var(--muted);
+}
+
+.wb-pipe-hot-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font: var(--weight-regular) var(--font-xs)/var(--line-h-body) var(--mono);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+/* 可点的热点：hover 提亮边框并把文字拉到正文层，键盘聚焦用内嵌 2px 环。 */
+.wb-pipe-hot-item:hover { border-color: var(--text-body); color: var(--text); }
+.wb-pipe-hot-item:active { border-color: var(--text); }
+.wb-pipe-hot-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.wb-pipe-hot-item.is-static { cursor: default; }
+.wb-pipe-hot-item.is-static:hover { border-color: var(--danger); color: var(--danger); }
+
+/* 已联动的热点：左侧 2px 实心条 + 反色底，说明「亮的就是它指向的那一格」。
+   只换底色与边框，不加发光、不加阴影。 */
+.wb-pipe-hot-item[data-linked='true'] {
+  border-color: var(--text-body);
+  border-left-width: 2px;
+  background: var(--surface-active);
+  color: var(--text);
+}
+
+/* 由热点联动点亮（区别于外部传入的 is-focus）：用 danger 边线对应失败语义。 */
+.wb-pipe-cell.is-hotspot {
+  outline: 2px solid var(--danger);
+  outline-offset: -2px;
+}
+
+.wb-pipe-cell.is-hotspot.is-failed {
+  border-color: var(--danger);
+}
+
+/* 联动回执：标题行一格短文案，等宽数字与其它 meta 对齐。 */
+.wb-pipe-link {
+  color: var(--danger);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 错误码是这条信息的主键：600 字重 + 数字等宽，扫读时一眼对齐。 */
+.wb-pipe-hot-code {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-pipe-hot-where { color: var(--muted); }
+
+.wb-pipe-hot-share {
+  color: var(--danger);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== 分支树空态引导：三行规则，不是一句「暂无数据」 ===== */
+.wb-branch-empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-branch-empty-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+  font-size: var(--font-xs);
+  line-height: var(--line-h-body);
+  color: var(--muted);
+}
+
+.wb-branch-empty-idx {
+  min-width: var(--icon-xs);
+  font: var(--weight-medium) var(--font-xs)/1.5 var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 窄屏（IDE 侧栏收窄或分栏上下堆叠）：五格改为两行，避免挤压成不可读。 */
+@media (max-width: 760px) {
+  .wb-pipe-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wb-pipe-cell { min-height: var(--pipe-cell-h-narrow); }
+}
