@@ -513,3 +513,14 @@ npm run verify      # typecheck + test
 - [产品设计](docs/产品设计.md)：做什么 / 不做什么 / 验收标准
 - [技术方案](docs/技术方案.md)：架构、工具契约、错误码、路径安全、已知限制
 
+---
+
+## 作者
+
+**bosskeyichi** · [github.com/bosskeyichi](https://github.com/bosskeyichi)
+
+## 许可
+
+[MIT](LICENSE) © 2026 bosskeyichi
+
+
